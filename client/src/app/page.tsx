@@ -55,7 +55,7 @@ const LandingPage = () => (
       <div className="landing-streak" />
     </div>
 
-    <div className="relative px-4 pt-4">
+    <div className="landing-nav-bar sticky top-0 z-30 px-4 pt-4">
       <LandingNav />
     </div>
     <div className="relative">
