@@ -57,6 +57,42 @@ const getAuthHeader = async (): Promise<Record<string, string>> => {
   return { Authorization: `Bearer ${token}` };
 };
 
+const isLocalhost = (host: string) => /^(localhost|127.0.0.1)(:|$)/.test(host);
+
+/*
+  The browser gives only "Load failed" (Safari) or "Failed to fetch" when
+  a request gets no answer: server down, blocked by CORS, or the site
+  built with the wrong API address. Say something useful instead, and
+  name the most common deploy mistake outright.
+*/
+export const unreachableMessage = (
+  apiBase: string = getBaseUrl(),
+  pageHost: string = typeof window === "undefined" ? "" : window.location.host
+): string => {
+  const apiHost = (() => {
+    try {
+      return new URL(apiBase).host;
+    } catch {
+      return "";
+    }
+  })();
+
+  if (isLocalhost(apiHost) && pageHost && !isLocalhost(pageHost)) {
+    return "This site cannot reach its server because it was built to use one on localhost. Set NEXT_PUBLIC_API_URL to the API address and redeploy.";
+  }
+  return "Could not reach the Indoq server. Check your connection and try again in a moment.";
+};
+
+// fetch that turns a request with no answer into the message above
+const fetchApi = async (url: string, init: RequestInit): Promise<Response> => {
+  try {
+    return await fetch(url, init);
+  } catch (err) {
+    console.warn("API request got no answer", { url, error: String(err) });
+    throw new Error(unreachableMessage());
+  }
+};
+
 /*
   Base fetch wrapper. Adds auth header, handles JSON parsing,
   and throws a typed error on non-2xx responses.
@@ -67,7 +103,7 @@ const request = async <T>(
 ): Promise<T> => {
   const authHeader = await getAuthHeader();
 
-  const res = await fetch(`${getBaseUrl()}${path}`, {
+  const res = await fetchApi(`${getBaseUrl()}${path}`, {
     ...options,
     headers: {
       "Content-Type": "application/json",
@@ -97,12 +133,10 @@ const request = async <T>(
 const upload = async <T>(path: string, formData: FormData): Promise<T> => {
   const authHeader = await getAuthHeader();
 
-  const res = await fetch(`${getBaseUrl()}${path}`, {
+  const res = await fetchApi(`${getBaseUrl()}${path}`, {
     method: "POST",
     headers: authHeader,
     body: formData,
-  }).catch(() => {
-    throw new Error("Could not reach the server. Check your connection.");
   });
 
   if (!res.ok) {
@@ -134,7 +168,7 @@ export const streamQuery = async (
 ): Promise<void> => {
   const authHeader = await getAuthHeader();
 
-  const res = await fetch(
+  const res = await fetchApi(
     `${getBaseUrl()}/api/workspaces/${workspaceId}/query`,
     {
       method: "POST",

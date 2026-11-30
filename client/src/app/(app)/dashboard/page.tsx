@@ -9,7 +9,7 @@ import WorkspaceCard from "@/components/workspace/WorkspaceCard";
 
 const DashboardPage = () => {
   const setCreateModalOpen = useUIStore((s) => s.setCreateWorkspaceModalOpen);
-  const { data: workspaces, isLoading, isError } = useWorkspaces();
+  const { data: workspaces, isLoading, isError, error } = useWorkspaces();
   const { user } = useAuth();
 
   const fullName = user?.user_metadata?.["full_name"] as string | undefined;
@@ -34,7 +34,8 @@ const DashboardPage = () => {
 
       {isError && (
         <p role="alert" className="mt-8 text-sm text-danger">
-          Could not load your workspaces. Please refresh to try again.
+          Could not load your workspaces.{" "}
+          {error?.message ?? "Please refresh to try again."}
         </p>
       )}
 
