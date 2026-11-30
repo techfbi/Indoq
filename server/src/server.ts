@@ -4,6 +4,9 @@ import helmet from "helmet";
 import compression from "compression";
 import morgan from "morgan";
 import { env } from "./config/env.js";
+import { isAllowedOrigin, parseClientOrigins } from "./config/corsOrigins.js";
+import { ForbiddenError } from "./utils/errors.js";
+import { logger } from "./utils/logger.js";
 import { errorHandler } from "./middleware/errorHandler.js";
 import workspaceRoutes from "./routes/workspaces.js";
 import { getRedis } from "./config/redis.js";
@@ -16,6 +19,9 @@ import authRoutes from "./routes/auth.js";
 import { workspaceConversationRouter, conversationRouter } from "./routes/conversations.js";
 
 const app = express();
+
+// Sites allowed to call the API, from CLIENT_URL (comma separated, * allowed)
+const clientOrigins = parseClientOrigins(env.CLIENT_URL);
 
 /*
   In production the API sits behind Vercel's proxy, so the socket address
@@ -38,7 +44,7 @@ app.use(helmet());
 app.use(
   cors({
     origin: (origin, callback) => {
-      if (!origin || origin === env.CLIENT_URL) {
+      if (!origin || isAllowedOrigin(clientOrigins, origin)) {
         callback(null, true);
         return;
       }
@@ -51,7 +57,15 @@ app.use(
         return;
       }
 
-      callback(new Error("Not allowed by CORS"));
+      /*
+        Logged so a blocked site shows up in the server logs by name.
+        In the browser this only looks like "Load failed".
+      */
+      logger.warn("CORS blocked origin", {
+        origin,
+        allowed: clientOrigins.map((rule) => rule.source),
+      });
+      callback(new ForbiddenError("This site is not allowed to call the Indoq API"));
     },
     credentials: true,
     methods: ["GET", "POST", "PATCH", "DELETE", "OPTIONS"],

@@ -1,5 +1,6 @@
 import { Router, type Request, type Response } from "express";
 import { env } from "../config/env.js";
+import { parseClientOrigins } from "../config/corsOrigins.js";
 import { getLimiterRedis } from "../config/redis.js";
 import { supabaseAdmin } from "../config/supabase.js";
 
@@ -80,6 +81,9 @@ router.get("/", async (_req: Request, res: Response) => {
     message: "Welcome to the Indoq API",
     status: healthy ? "ok" : "degraded",
     environment: env.NODE_ENV,
+    // Sites allowed to call this API. Requests from any other site fail
+    // in the browser with "Load failed" or "Failed to fetch".
+    allowedSites: parseClientOrigins(env.CLIENT_URL).map((rule) => rule.source),
     checks: { redis, database },
     timestamp: new Date().toISOString(),
   });
