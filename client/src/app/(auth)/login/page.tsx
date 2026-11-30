@@ -1,8 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
+import { api } from "@/lib/api";
+import { authLinkErrorMessage, passwordSignInMessage } from "@/lib/authMessages";
 import { supabase } from "@/lib/supabaseClient";
 import { loginSchema } from "@/lib/validations/auth";
 import Input from "@/components/ui/Input";
@@ -11,7 +13,6 @@ import Button from "@/components/ui/Button";
 import { brand } from "@/config/brand";
 
 const FRIENDLY_ERRORS: Record<string, string> = {
-  "Invalid login credentials": "Incorrect email or password",
   "Email not confirmed":
     "Please verify your email before signing in. Check your inbox.",
   "Too many requests":
@@ -21,8 +22,16 @@ const FRIENDLY_ERRORS: Record<string, string> = {
 const getFriendlyError = (message: string): string =>
   FRIENDLY_ERRORS[message] ?? message;
 
-const LoginPage = () => {
+const LoginForm = () => {
   const router = useRouter();
+
+  /*
+    Google sign in and email links report failures as URL parameters.
+    Shown until the user tries again, then their own result replaces it.
+  */
+  const searchParams = useSearchParams();
+  const [linkErrorDismissed, setLinkErrorDismissed] = useState(false);
+  const linkError = linkErrorDismissed ? null : authLinkErrorMessage(searchParams);
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -35,6 +44,7 @@ const LoginPage = () => {
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrors({});
+    setLinkErrorDismissed(true);
 
     const result = loginSchema.safeParse({ email, password });
 
@@ -55,7 +65,21 @@ const LoginPage = () => {
     });
 
     if (signInError) {
-      setErrors({ form: getFriendlyError(signInError.message) });
+      /*
+        Supabase gives the same answer for an unknown email, a wrong
+        password and a Google only account. Ask the server which it is.
+      */
+      if (signInError.message === "Invalid login credentials") {
+        const lookup = await api.auth.emailStatus(result.data.email);
+        setErrors({
+          form:
+            lookup.kind === "limited"
+              ? lookup.message
+              : passwordSignInMessage(lookup.kind === "ok" ? lookup.status : null),
+        });
+      } else {
+        setErrors({ form: getFriendlyError(signInError.message) });
+      }
       setLoading(false);
       return;
     }
@@ -64,6 +88,7 @@ const LoginPage = () => {
   };
 
   const handleGoogle = async () => {
+    setLinkErrorDismissed(true);
     setOauthLoading(true);
     const { error: oauthError } = await supabase.auth.signInWithOAuth({
       provider: "google",
@@ -154,8 +179,10 @@ const LoginPage = () => {
           </div>
         </div>
 
-        {errors.form && (
-          <p className="text-xs text-danger text-center">{errors.form}</p>
+        {(errors.form ?? linkError) && (
+          <p role="alert" className="text-xs text-danger text-center">
+            {errors.form ?? linkError}
+          </p>
         )}
 
         <Button type="submit" loading={loading}>
@@ -175,5 +202,12 @@ const LoginPage = () => {
     </div>
   );
 };
+
+// useSearchParams needs a Suspense boundary on a statically built page
+const LoginPage = () => (
+  <Suspense>
+    <LoginForm />
+  </Suspense>
+);
 
 export default LoginPage;

@@ -9,6 +9,7 @@ import LandingNav from "@/components/landing/LandingNav";
 import Pipeline from "@/components/landing/Pipeline";
 import ProblemCard from "@/components/landing/ProblemCard";
 import Starfield from "@/components/landing/Starfield";
+import AuthErrorForwarder from "@/components/AuthErrorForwarder";
 import "@/components/landing/landing.css";
 
 export const metadata: Metadata = {
@@ -47,6 +48,7 @@ const LandingPage = () => (
       dangerouslySetInnerHTML={{ __html: structuredData }}
     />
 
+    <AuthErrorForwarder />
     <Starfield />
 
     {/* Light beams behind the hero */}
