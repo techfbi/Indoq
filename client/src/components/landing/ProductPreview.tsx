@@ -16,7 +16,7 @@ const Citation = ({ n, active = false }: { n: number; active?: boolean }) => (
   <span
     className={
       active
-        ? "mx-0.5 inline-flex items-center rounded-md bg-[#8b5cf6] px-1.5 py-px align-middle text-[10px] font-medium text-white"
+        ? "mx-0.5 inline-flex items-center rounded-md landing-on-accent bg-[#8b5cf6] px-1.5 py-px align-middle text-[10px] font-medium text-white"
         : "mx-0.5 inline-flex items-center rounded-md bg-white/10 px-1.5 py-px align-middle text-[10px] font-medium text-white/80"
     }
   >
@@ -49,13 +49,13 @@ const ProductPreview = () => (
           {DOCUMENTS.map((doc) => (
             <li key={doc.name} className="rounded-lg bg-white/4 p-2.5">
               <div className="flex items-center gap-2">
-                <FileText className="h-3.5 w-3.5 shrink-0 text-[#b794f6]" />
+                <FileText className="h-3.5 w-3.5 shrink-0 text-[var(--landing-accent-text)]" />
                 <span className="truncate text-[11px] text-white/90">{doc.name}</span>
               </div>
               <div className="mt-1.5 flex items-center justify-between pl-5">
                 <span className="text-[10px] text-white/40">{doc.pages}</span>
-                <span className="flex items-center gap-1 text-[10px] text-emerald-400">
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                <span className="flex items-center gap-1 text-[10px] text-[var(--landing-ready)]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[var(--landing-ready)]" />
                   Ready
                 </span>
               </div>
@@ -66,7 +66,7 @@ const ProductPreview = () => (
 
       {/* Conversation */}
       <div className="space-y-4 p-4 sm:p-5">
-        <div className="ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-md bg-[#6f2da8] px-3.5 py-2 text-xs text-white">
+        <div className="ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-md landing-on-accent bg-[#6f2da8] px-3.5 py-2 text-xs text-white">
           How much notice do we need to give to end the lease?
         </div>
         <div className="max-w-[95%] space-y-2 text-xs leading-relaxed text-white/80">
@@ -90,7 +90,7 @@ const ProductPreview = () => (
       {/* Source inspector */}
       <aside className="hidden border-l border-white/10 p-4 lg:block">
         <p className="mb-3 text-[11px] uppercase tracking-wider text-white/40">Source</p>
-        <div className="rounded-xl bg-[#6f2da8] p-3.5">
+        <div className="rounded-xl landing-on-accent bg-[#6f2da8] p-3.5">
           <p className="text-[11px] font-medium text-white">Lease agreement.pdf</p>
           <p className="mt-0.5 text-[10px] text-white/60">Page 7 · Termination</p>
           <p className="mt-3 text-[11px] leading-relaxed text-white/90">

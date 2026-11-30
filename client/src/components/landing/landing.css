@@ -1,17 +1,97 @@
 /*
-  Landing page only. The landing is always dark and mostly flat:
-  solid surfaces, no gradients on cards or buttons, and only faint
-  light effects. The app keeps its own theme, so none of this is used
+  Landing page only. Mostly flat: solid surfaces, no gradients on cards
+  or buttons, and only faint light effects. None of this is used
   outside components/landing.
+
+  Light and dark follow the same preference as the app (data-theme on
+  <html>, set by either theme toggle, otherwise the system setting).
+
+  The trick that keeps the markup simple: components use Tailwind white
+  utilities (text-white/70, border-white/10, bg-white/5). Those read
+  --color-white, so the light theme sets it to near black and every one
+  of them flips at once. Purple surfaces reset it to real white, see
+  the on accent rule below.
 */
 .landing {
-  --landing-bg: #05040a;
   --landing-violet: #8b5cf6;
   --landing-violet-soft: #c4b5fd;
   --landing-brand: #6f2da8;
+
+  /* Dark theme, the default */
+  --landing-bg: #05040a;
+  --landing-panel: #110e1c;
+  --landing-card: #0d0b16;
+  --landing-border: rgba(255, 255, 255, 0.08);
+  --landing-panel-border: rgba(255, 255, 255, 0.1);
+  --landing-panel-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+  --landing-nav: rgba(13, 11, 22, 0.75);
+  --landing-tag: rgba(26, 21, 48, 0.9);
+  --landing-accent-text: #b794f6;
+  --landing-highlight: #a78bfa;
+  --landing-ready: #34d399;
+  --landing-trace: #c4b5fd;
+  --landing-star: #e9dcff;
+  --landing-streak: rgba(237, 233, 254, 0.28);
+  --landing-beam: rgba(167, 139, 250, 0.06);
+  --landing-cta-glow: rgba(196, 181, 253, 0.14);
+
   background: var(--landing-bg);
-  color: #fff;
+  color: var(--color-white);
   color-scheme: dark;
+}
+
+/* Light theme values, applied in the two cases below */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) .landing {
+    --color-white: #16131f;
+    --landing-bg: #f7f6fa;
+    --landing-panel: #ffffff;
+    --landing-card: #ffffff;
+    --landing-border: rgba(22, 19, 31, 0.09);
+    --landing-panel-border: rgba(22, 19, 31, 0.1);
+    --landing-panel-shadow: 0 24px 60px rgba(40, 20, 80, 0.08);
+    --landing-nav: rgba(255, 255, 255, 0.8);
+    --landing-tag: #ffffff;
+    --landing-accent-text: #6f2da8;
+    --landing-highlight: #6f2da8;
+    --landing-ready: #059669;
+    --landing-trace: #7c3aed;
+    --landing-star: rgba(111, 45, 168, 0.45);
+    --landing-streak: rgba(111, 45, 168, 0.16);
+    --landing-beam: rgba(139, 92, 246, 0.05);
+    --landing-cta-glow: rgba(139, 92, 246, 0.1);
+    color-scheme: light;
+  }
+}
+
+:root[data-theme="light"] .landing {
+  --color-white: #16131f;
+  --landing-bg: #f7f6fa;
+  --landing-panel: #ffffff;
+  --landing-card: #ffffff;
+  --landing-border: rgba(22, 19, 31, 0.09);
+  --landing-panel-border: rgba(22, 19, 31, 0.1);
+  --landing-panel-shadow: 0 24px 60px rgba(40, 20, 80, 0.08);
+  --landing-nav: rgba(255, 255, 255, 0.8);
+  --landing-tag: #ffffff;
+  --landing-accent-text: #6f2da8;
+  --landing-highlight: #6f2da8;
+  --landing-ready: #059669;
+  --landing-trace: #7c3aed;
+  --landing-star: rgba(111, 45, 168, 0.45);
+  --landing-streak: rgba(111, 45, 168, 0.16);
+  --landing-beam: rgba(139, 92, 246, 0.05);
+  --landing-cta-glow: rgba(139, 92, 246, 0.1);
+  color-scheme: light;
+}
+
+/* Text on purple stays white in both themes */
+.landing .landing-button,
+.landing .landing-accent-card,
+.landing .landing-chip,
+.landing .landing-icon,
+.landing .landing-on-accent {
+  --color-white: #ffffff;
 }
 
 /* Primary button, a flat brand colour pill with no glow or gradient */
@@ -37,20 +117,20 @@
 
 /* One highlighted word in the hero, a plain colour */
 .landing-highlight {
-  color: #a78bfa;
+  color: var(--landing-highlight);
 }
 
 /* Surface used for product views */
 .landing-panel {
-  background: #110e1c;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+  background: var(--landing-panel);
+  border: 1px solid var(--landing-panel-border);
+  box-shadow: var(--landing-panel-shadow);
 }
 
 /* Cards on the page */
 .landing-card {
-  background: #0d0b16;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--landing-card);
+  border: 1px solid var(--landing-border);
 }
 
 .landing-accent-card {
@@ -88,6 +168,7 @@
 
 /* A short dash travelling along each feed line */
 .landing-trace-pulse {
+  stroke: var(--landing-trace);
   stroke-dasharray: 30 410;
   opacity: 0.7;
   animation: landing-trace 3.4s linear infinite;
@@ -112,7 +193,7 @@
   background: linear-gradient(
     180deg,
     rgba(196, 181, 253, 0) 0%,
-    rgba(167, 139, 250, 0.06) 45%,
+    var(--landing-beam) 45%,
     rgba(196, 181, 253, 0) 100%
   );
   filter: blur(40px);
@@ -126,7 +207,7 @@
   left: 4%;
   width: 1px;
   height: 95%;
-  background: linear-gradient(180deg, transparent, rgba(237, 233, 254, 0.28) 70%, transparent);
+  background: linear-gradient(180deg, transparent, var(--landing-streak) 70%, transparent);
   transform: rotate(-32deg);
   transform-origin: top left;
 }
@@ -135,7 +216,7 @@
 .landing-cta-beam {
   background: radial-gradient(
     ellipse 50% 100% at 50% 0%,
-    rgba(196, 181, 253, 0.14),
+    var(--landing-cta-glow),
     rgba(139, 92, 246, 0.06) 40%,
     transparent 75%
   );

@@ -34,8 +34,8 @@ const HangingTag = ({ tag, index }: { tag: (typeof TAGS)[number]; index: number 
     <span
       className={
         tag.highlight
-          ? "-mt-1 whitespace-nowrap rounded-lg bg-[#6f2da8] px-3 py-1.5 text-xs text-white"
-          : "-mt-1 whitespace-nowrap rounded-lg border border-white/15 bg-[#1a1530]/90 px-3 py-1.5 text-xs text-white/85"
+          ? "-mt-1 whitespace-nowrap rounded-lg landing-on-accent bg-[#6f2da8] px-3 py-1.5 text-xs text-white"
+          : "-mt-1 whitespace-nowrap rounded-lg border border-white/15 bg-[var(--landing-tag)] px-3 py-1.5 text-xs text-white/85"
       }
       style={{ rotate: `${tag.tilt}deg` }}
     >

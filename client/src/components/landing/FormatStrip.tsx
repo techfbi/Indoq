@@ -23,7 +23,7 @@ const FormatStrip = () => (
           key={label}
           className="flex items-center justify-center gap-2.5 font-display text-lg font-bold text-white/80 sm:text-xl"
         >
-          <Icon className="h-6 w-6 text-[#b794f6]" strokeWidth={1.75} />
+          <Icon className="h-6 w-6 text-[var(--landing-accent-text)]" strokeWidth={1.75} />
           {label}
         </li>
       ))}
