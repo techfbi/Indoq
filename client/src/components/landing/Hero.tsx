@@ -76,7 +76,7 @@ const Hero = () => {
         >
           <ProductPreview />
           {/* Fades the bottom of the preview into the page */}
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-linear-to-t from-[#05040a] to-transparent" />
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-linear-to-t from-[var(--landing-bg)] to-transparent" />
         </motion.div>
       </div>
     </section>

@@ -30,7 +30,7 @@ const FinalCta = () => (
       className="mx-auto mt-4 max-w-3xl text-4xl font-bold leading-tight text-white sm:text-6xl"
     />
     <FadeUp delay={0.2}>
-      <p className="mx-auto mt-5 max-w-md text-sm leading-relaxed text-[#c4b5fd]/80 sm:text-base">
+      <p className="mx-auto mt-5 max-w-md text-sm leading-relaxed text-[var(--landing-accent-text)] sm:text-base">
         Upload your first document and ask it anything. It is free to start.
       </p>
     </FadeUp>

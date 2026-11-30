@@ -4,6 +4,9 @@ import helmet from "helmet";
 import compression from "compression";
 import morgan from "morgan";
 import { env } from "./config/env.js";
+import { isAllowedOrigin, parseClientOrigins } from "./config/corsOrigins.js";
+import { ForbiddenError } from "./utils/errors.js";
+import { logger } from "./utils/logger.js";
 import { errorHandler } from "./middleware/errorHandler.js";
 import workspaceRoutes from "./routes/workspaces.js";
 import { getRedis } from "./config/redis.js";
@@ -11,9 +14,24 @@ import documentRoutes from "./routes/documents.js";
 import { startIngestionWorker } from "./jobs/ingestion.worker.js";
 import queryRoutes from "./routes/query.js";
 import limitsRoutes from "./routes/limits.js";
+import statusRoutes from "./routes/status.js";
+import authRoutes from "./routes/auth.js";
 import { workspaceConversationRouter, conversationRouter } from "./routes/conversations.js";
 
 const app = express();
+
+// Sites allowed to call the API, from CLIENT_URL (comma separated, * allowed)
+const clientOrigins = parseClientOrigins(env.CLIENT_URL);
+
+/*
+  In production the API sits behind Vercel's proxy, so the socket address
+  is the proxy, not the visitor. Trusting one hop makes req.ip the real
+  visitor IP from X-Forwarded-For, which the signed out rate limits key
+  by. Without it every visitor would share a single limit.
+*/
+if (env.NODE_ENV === "production") {
+  app.set("trust proxy", 1);
+}
 
 // Security headers
 app.use(helmet());
@@ -26,7 +44,7 @@ app.use(helmet());
 app.use(
   cors({
     origin: (origin, callback) => {
-      if (!origin || origin === env.CLIENT_URL) {
+      if (!origin || isAllowedOrigin(clientOrigins, origin)) {
         callback(null, true);
         return;
       }
@@ -39,7 +57,15 @@ app.use(
         return;
       }
 
-      callback(new Error("Not allowed by CORS"));
+      /*
+        Logged so a blocked site shows up in the server logs by name.
+        In the browser this only looks like "Load failed".
+      */
+      logger.warn("CORS blocked origin", {
+        origin,
+        allowed: clientOrigins.map((rule) => rule.source),
+      });
+      callback(new ForbiddenError("This site is not allowed to call the Indoq API"));
     },
     credentials: true,
     methods: ["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
@@ -60,6 +86,9 @@ if (env.NODE_ENV !== "test") {
   app.use(morgan("combined"));
 }
 
+// API home page with dependency checks, no auth required
+app.use("/", statusRoutes);
+
 // Health check no auth required
 app.get("/health", (_req, res) => {
   res.json({ status: "ok", timestamp: new Date().toISOString() });
@@ -72,6 +101,7 @@ app.use("/api/workspaces/:workspaceId/query", queryRoutes);
 app.use("/api/workspaces/:workspaceId/conversations", workspaceConversationRouter);
 app.use("/api/conversations", conversationRouter);
 app.use("/api/limits", limitsRoutes);
+app.use("/api/auth", authRoutes);
 
 // 404 handler, must come after all routes
 app.use((_req, res) => {

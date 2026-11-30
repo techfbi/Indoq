@@ -29,7 +29,8 @@ const envSchema = z.object({
   AXIOM_TOKEN: z.string().optional(),
   AXIOM_DATASET: z.string().optional(),
 
-  CLIENT_URL: z.string().url().default("http://localhost:3000"),
+  // One or more site addresses, comma separated, one * allowed per address
+  CLIENT_URL: z.string().min(1).default("http://localhost:3000"),
 
   /*
     Usage limits. All required, with no fallback in code, so the values

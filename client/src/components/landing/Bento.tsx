@@ -23,10 +23,10 @@ const InspectorShot = () => (
           ["Doc 3", "Lease agreement.pdf", "Page 11 · Early exit"],
         ].map(([badge, file, where]) => (
           <li key={badge} className="flex items-center gap-3 rounded-xl bg-white/4 p-3">
-            <span className="rounded-md bg-[#8b5cf6] px-1.5 py-0.5 text-[10px] font-medium text-white">
+            <span className="rounded-md landing-on-accent bg-[#8b5cf6] px-1.5 py-0.5 text-[10px] font-medium text-white">
               {badge}
             </span>
-            <FileText className="h-3.5 w-3.5 text-[#b794f6]" />
+            <FileText className="h-3.5 w-3.5 text-[var(--landing-accent-text)]" />
             <span className="text-xs text-white/85">{file}</span>
             <span className="ml-auto hidden text-[10px] text-white/45 sm:block">{where}</span>
           </li>
@@ -38,18 +38,18 @@ const InspectorShot = () => (
 
 const Thread = () => (
   <div aria-hidden="true" className="space-y-3">
-    <div className="ml-auto w-fit max-w-[90%] rounded-2xl rounded-br-md bg-[#6f2da8] px-3.5 py-2 text-xs text-white">
+    <div className="ml-auto w-fit max-w-[90%] rounded-2xl rounded-br-md landing-on-accent bg-[#6f2da8] px-3.5 py-2 text-xs text-white">
       Summarise the risks in the board report
     </div>
     <div className="landing-panel max-w-[92%] rounded-2xl rounded-bl-md p-3.5 text-xs leading-relaxed text-white/80">
       <p className="mb-1.5 font-medium text-white">Three risks stand out:</p>
       <ul className="list-disc space-y-1 pl-4">
-        <li>Supplier costs up 14 percent <span className="text-[#c4b5fd]">[Doc 2]</span></li>
-        <li>Hiring behind plan in two teams <span className="text-[#c4b5fd]">[Doc 4]</span></li>
-        <li>One contract renews in March <span className="text-[#c4b5fd]">[Doc 5]</span></li>
+        <li>Supplier costs up 14 percent <span className="text-[var(--landing-accent-text)]">[Doc 2]</span></li>
+        <li>Hiring behind plan in two teams <span className="text-[var(--landing-accent-text)]">[Doc 4]</span></li>
+        <li>One contract renews in March <span className="text-[var(--landing-accent-text)]">[Doc 5]</span></li>
       </ul>
     </div>
-    <div className="ml-auto w-fit rounded-2xl rounded-br-md bg-[#6f2da8] px-3.5 py-2 text-xs text-white">
+    <div className="ml-auto w-fit rounded-2xl rounded-br-md landing-on-accent bg-[#6f2da8] px-3.5 py-2 text-xs text-white">
       Draw that as a flowchart
     </div>
   </div>

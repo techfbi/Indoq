@@ -38,7 +38,17 @@ export async function GET(request: NextRequest) {
   }
 
   /*
-    Code missing or exchange failed — redirect to login with error param.
+    Code missing or exchange failed. When Supabase said why (Google sign
+    in refused, link expired), pass its error parameters on so the login
+    page can show a proper message. Otherwise send a generic one.
   */
-  return NextResponse.redirect(`${origin}/login?error=auth_callback_failed`);
+  const reason = new URLSearchParams();
+  for (const key of ["error", "error_code", "error_description"]) {
+    const value = searchParams.get(key);
+    if (value) reason.set(key, value);
+  }
+  if (!reason.has("error") && !reason.has("error_code")) {
+    reason.set("error", "auth_callback_failed");
+  }
+  return NextResponse.redirect(`${origin}/login?${reason.toString()}`);
 }

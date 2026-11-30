@@ -234,3 +234,20 @@
     }
   }
 }
+
+/*
+  iOS Safari zooms into a form field whose text is smaller than 16px as
+  soon as it is focused, and does not zoom back out. Touch screens get
+  16px text in every field, which stops that without disabling pinch
+  zoom (maximum-scale would, and hurts accessibility). Desktop keeps the
+  smaller size from the components.
+  Left outside any @layer on purpose: unlayered CSS beats Tailwind's
+  utilities layer, so this wins over text-sm on the inputs.
+*/
+@media (pointer: coarse), (max-width: 640px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  textarea,
+  select {
+    font-size: 16px;
+  }
+}

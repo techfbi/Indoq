@@ -82,7 +82,7 @@ const Pipeline = () => (
         {FEEDS.map((d) => (
           <g key={d}>
             <path d={d} stroke="rgba(167,139,250,0.18)" strokeWidth="2" strokeLinecap="round" />
-            <path d={d} className="landing-trace-pulse" stroke="#c4b5fd" strokeWidth="1.5" strokeLinecap="round" />
+            <path d={d} className="landing-trace-pulse" strokeWidth="1.5" strokeLinecap="round" />
           </g>
         ))}
         {TRACES.map((trace) => (

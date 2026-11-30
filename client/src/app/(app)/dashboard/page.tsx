@@ -6,14 +6,35 @@ import { useWorkspaces } from "@/hooks/useWorkspaces";
 import { useUIStore } from "@/store/ui.store";
 import { riseItem, staggerParent } from "@/lib/motion";
 import WorkspaceCard from "@/components/workspace/WorkspaceCard";
+import { buildGreeting, formatToday, isNewAccount } from "@/lib/greeting";
+
+// Keeps a line's height while the user is still loading
+const BLANK = " ";
 
 const DashboardPage = () => {
   const setCreateModalOpen = useUIStore((s) => s.setCreateWorkspaceModalOpen);
-  const { data: workspaces, isLoading, isError } = useWorkspaces();
+  const { data: workspaces, isLoading, isError, error } = useWorkspaces();
   const { user } = useAuth();
 
-  const fullName = user?.user_metadata?.["full_name"] as string | undefined;
+  // Email sign up stores full_name, Google stores name
+  const fullName = (user?.user_metadata?.["full_name"] ??
+    user?.user_metadata?.["name"]) as string | undefined;
   const firstName = fullName?.trim().split(/\s+/)[0];
+
+  /*
+    The user only exists in the browser, so the greeting is worked out
+    there with the visitor's own clock and never differs from the
+    server render. Until then the lines keep their space, empty.
+  */
+  const now = new Date();
+  const greeting = user
+    ? buildGreeting({
+        firstName,
+        hour: now.getHours(),
+        isNew: isNewAccount(user.created_at, now),
+        workspaceCount: workspaces?.length ?? 0,
+      })
+    : null;
 
   return (
     <motion.div
@@ -22,19 +43,26 @@ const DashboardPage = () => {
       animate="visible"
       className="max-w-5xl mx-auto px-6 py-12 sm:py-20"
     >
+      <motion.p
+        variants={riseItem}
+        className="text-xs font-medium uppercase tracking-[0.14em] text-text-disabled"
+      >
+        {greeting ? formatToday(now) : BLANK}
+      </motion.p>
       <motion.h1
         variants={riseItem}
-        className="font-display font-extrabold text-3xl sm:text-5xl tracking-tight text-text-primary"
+        className="mt-2 font-display font-bold text-2xl sm:text-3xl tracking-tight text-text-primary"
       >
-        {firstName ? `Welcome back, ${firstName}` : "Welcome back"}
+        {greeting?.title ?? BLANK}
       </motion.h1>
-      <motion.p variants={riseItem} className="mt-3 text-sm text-text-secondary">
-        Pick a workspace to keep going, or start a new one.
+      <motion.p variants={riseItem} className="mt-2 text-sm text-text-secondary">
+        {greeting?.subtitle ?? BLANK}
       </motion.p>
 
       {isError && (
         <p role="alert" className="mt-8 text-sm text-danger">
-          Could not load your workspaces. Please refresh to try again.
+          Could not load your workspaces.{" "}
+          {error?.message ?? "Please refresh to try again."}
         </p>
       )}
 

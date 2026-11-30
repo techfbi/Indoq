@@ -50,11 +50,14 @@ const Starfield = () => {
     };
 
     const draw = (time: number) => {
+      // Read each frame so a theme switch recolours the stars at once
+      const color =
+        getComputedStyle(canvas).getPropertyValue("--landing-star").trim() || "#e9dcff";
       context.clearRect(0, 0, width, height);
       for (const star of stars) {
         const twinkle = still ? 0.35 : 0.2 + 0.25 * Math.abs(Math.sin(time / 2600 + star.phase));
         context.globalAlpha = twinkle;
-        context.fillStyle = "#e9dcff";
+        context.fillStyle = color;
         context.beginPath();
         context.arc(star.x, star.y, star.size, 0, Math.PI * 2);
         context.fill();
@@ -96,14 +99,28 @@ const Starfield = () => {
       if (still) draw(0);
     });
 
+    // Still stars are drawn once, so redraw them when the theme changes
+    const redrawIfStill = () => {
+      if (still) draw(0);
+    };
+    const themeObserver = new MutationObserver(redrawIfStill);
+    const schemeQuery = window.matchMedia("(prefers-color-scheme: dark)");
+
     resize();
     start();
     observer.observe(canvas);
+    themeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-theme"],
+    });
+    schemeQuery.addEventListener("change", redrawIfStill);
     document.addEventListener("visibilitychange", handleVisibility);
 
     return () => {
       cancelAnimationFrame(frame);
       observer.disconnect();
+      themeObserver.disconnect();
+      schemeQuery.removeEventListener("change", redrawIfStill);
       document.removeEventListener("visibilitychange", handleVisibility);
     };
   }, []);

@@ -6,6 +6,40 @@
 import type { Document } from "@/types/document";
 import type { Citation, Conversation, Message } from "@/types/conversation";
 import type { UsageLimits } from "@/types/limits";
+import type { EmailStatus } from "@/lib/authMessages";
+
+/*
+  Result of the email sign in method lookup. "limited" carries the rate
+  limit message to show. "unavailable" means fall back to the generic
+  wording, a failed lookup must never block signing in.
+*/
+export type EmailStatusResult =
+  | { kind: "ok"; status: EmailStatus }
+  | { kind: "limited"; message: string }
+  | { kind: "unavailable" };
+
+const lookupEmailStatus = async (email: string): Promise<EmailStatusResult> => {
+  try {
+    const res = await fetch(`${getBaseUrl()}/api/auth/email-status`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email }),
+    });
+    if (res.status === 429) {
+      const body = await res.json().catch(() => ({}));
+      return {
+        kind: "limited",
+        message:
+          (body as { error?: { message?: string } }).error?.message ??
+          "Too many attempts. Please wait a few minutes and try again.",
+      };
+    }
+    if (!res.ok) return { kind: "unavailable" };
+    return { kind: "ok", status: (await res.json()) as EmailStatus };
+  } catch {
+    return { kind: "unavailable" };
+  }
+};
 
 const getBaseUrl = () =>
   process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
@@ -23,6 +57,42 @@ const getAuthHeader = async (): Promise<Record<string, string>> => {
   return { Authorization: `Bearer ${token}` };
 };
 
+const isLocalhost = (host: string) => /^(localhost|127.0.0.1)(:|$)/.test(host);
+
+/*
+  The browser gives only "Load failed" (Safari) or "Failed to fetch" when
+  a request gets no answer: server down, blocked by CORS, or the site
+  built with the wrong API address. Say something useful instead, and
+  name the most common deploy mistake outright.
+*/
+export const unreachableMessage = (
+  apiBase: string = getBaseUrl(),
+  pageHost: string = typeof window === "undefined" ? "" : window.location.host
+): string => {
+  const apiHost = (() => {
+    try {
+      return new URL(apiBase).host;
+    } catch {
+      return "";
+    }
+  })();
+
+  if (isLocalhost(apiHost) && pageHost && !isLocalhost(pageHost)) {
+    return "This site cannot reach its server because it was built to use one on localhost. Set NEXT_PUBLIC_API_URL to the API address and redeploy.";
+  }
+  return "Could not reach the Indoq server. Check your connection and try again in a moment.";
+};
+
+// fetch that turns a request with no answer into the message above
+const fetchApi = async (url: string, init: RequestInit): Promise<Response> => {
+  try {
+    return await fetch(url, init);
+  } catch (err) {
+    console.warn("API request got no answer", { url, error: String(err) });
+    throw new Error(unreachableMessage());
+  }
+};
+
 /*
   Base fetch wrapper. Adds auth header, handles JSON parsing,
   and throws a typed error on non-2xx responses.
@@ -33,7 +103,7 @@ const request = async <T>(
 ): Promise<T> => {
   const authHeader = await getAuthHeader();
 
-  const res = await fetch(`${getBaseUrl()}${path}`, {
+  const res = await fetchApi(`${getBaseUrl()}${path}`, {
     ...options,
     headers: {
       "Content-Type": "application/json",
@@ -63,12 +133,10 @@ const request = async <T>(
 const upload = async <T>(path: string, formData: FormData): Promise<T> => {
   const authHeader = await getAuthHeader();
 
-  const res = await fetch(`${getBaseUrl()}${path}`, {
+  const res = await fetchApi(`${getBaseUrl()}${path}`, {
     method: "POST",
     headers: authHeader,
     body: formData,
-  }).catch(() => {
-    throw new Error("Could not reach the server. Check your connection.");
   });
 
   if (!res.ok) {
@@ -100,7 +168,7 @@ export const streamQuery = async (
 ): Promise<void> => {
   const authHeader = await getAuthHeader();
 
-  const res = await fetch(
+  const res = await fetchApi(
     `${getBaseUrl()}/api/workspaces/${workspaceId}/query`,
     {
       method: "POST",
@@ -233,6 +301,10 @@ export const api = {
         `/api/workspaces/${workspaceId}/documents/${documentId}`,
         { method: "DELETE" }
       ),
+  },
+
+  auth: {
+    emailStatus: lookupEmailStatus,
   },
 
   limits: {
