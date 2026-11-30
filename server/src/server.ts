@@ -11,6 +11,7 @@ import documentRoutes from "./routes/documents.js";
 import { startIngestionWorker } from "./jobs/ingestion.worker.js";
 import queryRoutes from "./routes/query.js";
 import limitsRoutes from "./routes/limits.js";
+import statusRoutes from "./routes/status.js";
 import { workspaceConversationRouter, conversationRouter } from "./routes/conversations.js";
 
 const app = express();
@@ -59,6 +60,9 @@ app.use(compression()); // reduces response size for workspace and document list
 if (env.NODE_ENV !== "test") {
   app.use(morgan("combined"));
 }
+
+// API home page with dependency checks, no auth required
+app.use("/", statusRoutes);
 
 // Health check no auth required
 app.get("/health", (_req, res) => {
