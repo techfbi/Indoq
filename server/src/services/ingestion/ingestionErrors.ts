@@ -14,5 +14,12 @@ export class PermanentIngestionError extends UnrecoverableError {}
 */
 export class EmbeddingRejectedError extends UnrecoverableError {}
 
+/*
+  The user's daily processing allowance is used up. Not permanent: a
+  retry once the allowance resets continues from the saved chunks, so
+  the message must not start with "This document" (that hides retry).
+*/
+export class AllowanceExceededError extends UnrecoverableError {}
+
 // The document was deleted while it was being processed
 export class DocumentDeletedError extends Error {}

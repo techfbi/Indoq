@@ -14,9 +14,16 @@ import { chunkDocument } from "../services/ingestion/chunker.js";
 import { embedBatch } from "../services/ingestion/embedder.js";
 import { stripUnstorableChars } from "../services/ingestion/sanitizeText.js";
 import {
+  AllowanceExceededError,
   DocumentDeletedError,
   PermanentIngestionError,
 } from "../services/ingestion/ingestionErrors.js";
+import {
+  formatTokens,
+  formatWait,
+  getAllowance,
+  recordUsage,
+} from "../services/usage/usageAllowance.js";
 import {
   extractPdfText,
   getPdfPageCount,
@@ -150,8 +157,39 @@ const prepareChunks = async ({
   batch before paying for the next, so a retry never pays again for
   work that was already saved.
 */
-const embedPendingChunks = async (documentId: string): Promise<void> => {
+/*
+  Refuses to start paid work the user's daily allowance cannot cover.
+  A document bigger than a whole day's allowance can never finish, so
+  that is permanent. Otherwise the user can retry once it resets.
+*/
+const assertAllowanceCovers = async (
+  documentId: string,
+  userId: string
+): Promise<void> => {
+  const needed = await chunkRepo.pendingTokenTotal(documentId);
+  if (needed === 0) return;
+
+  const daily = LIMITS.DAILY_EMBEDDING_TOKENS_PER_USER;
+  if (needed > daily) {
+    throw new PermanentIngestionError(
+      `This document needs about ${formatTokens(needed)} tokens to index, more than the daily allowance of ${formatTokens(daily)}. Split it into smaller files and upload those instead.`
+    );
+  }
+
+  const allowance = await getAllowance("embedding", userId);
+  if (needed > allowance.remaining) {
+    throw new AllowanceExceededError(
+      `Today's processing allowance is used up (${formatTokens(allowance.used)} of ${formatTokens(daily)} tokens). Retry ${formatWait(allowance.resetsInMs)} and it will continue where it stopped.`
+    );
+  }
+};
+
+const embedPendingChunks = async (
+  documentId: string,
+  userId: string
+): Promise<void> => {
   let embedded = 0;
+  await assertAllowanceCovers(documentId, userId);
 
   for (;;) {
     // Also the deletion check, right before each paid call
@@ -171,6 +209,11 @@ const embedPendingChunks = async (documentId: string): Promise<void> => {
     }
 
     const embeddings = await embedBatch(pending.map((c) => c.content));
+    await recordUsage(
+      "embedding",
+      userId,
+      pending.reduce((sum, c) => sum + (c.token_count ?? Math.ceil(c.content.length / 4)), 0)
+    );
     await chunkRepo.saveEmbeddings(pending, embeddings);
     embedded += pending.length;
 
@@ -200,7 +243,7 @@ const processJob = async (job: Job<IngestionJobData>): Promise<void> => {
       await prepareChunks(job.data);
     }
 
-    await embedPendingChunks(documentId);
+    await embedPendingChunks(documentId, job.data.userId);
     await enterStage(documentId, "INDEXING");
     await enterStage(documentId, "READY");
 
@@ -243,7 +286,8 @@ const handleFailed = async (
     await documentRepo.updateStatus(
       documentId,
       "FAILED",
-      err instanceof PermanentIngestionError
+      err instanceof PermanentIngestionError ||
+        err instanceof AllowanceExceededError
         ? err.message
         : `Processing stopped while ${label}. Retry to continue from there.`
     );

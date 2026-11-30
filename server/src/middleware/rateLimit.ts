@@ -4,6 +4,7 @@ import { getLimiterRedis } from "../config/redis.js";
 import { LIMITS } from "../config/limits.js";
 import { RateLimitError } from "../utils/errors.js";
 import { logger } from "../utils/logger.js";
+import { formatWait } from "../services/usage/usageAllowance.js";
 
 // In-memory fallback limiters, used when Redis is unavailable.
 // These are per-process only (not distributed across instances)
@@ -50,6 +51,20 @@ const limiters = {
 
 type LimiterKey = keyof typeof limiters;
 
+// What each limit allows, and what to do when it is reached
+const limitMessage = (operation: LimiterKey, wait: string): string => {
+  switch (operation) {
+    case "upload":
+      return `You can upload ${LIMITS.UPLOAD_RATE_LIMIT_PER_HOUR} files per hour. Try again ${wait}.`;
+    case "retry":
+      return `You can retry ${LIMITS.RETRY_RATE_LIMIT_PER_HOUR} times per hour. Try again ${wait}.`;
+    case "query":
+      return `You can ask ${LIMITS.QUERY_RATE_LIMIT_PER_HOUR} questions per hour. Try again ${wait}.`;
+    case "login":
+      return `Too many sign in attempts. Try again ${wait}.`;
+  }
+};
+
 export const rateLimit = (operation: LimiterKey) => {
   return async (req: Request, _res: Response, next: NextFunction): Promise<void> => {
     const key = req.user?.id ?? req.ip ?? "unknown";
@@ -74,7 +89,8 @@ export const rateLimit = (operation: LimiterKey) => {
       }
 
       // Not an Error, this is the RateLimiterRes object = limit exceeded
-      next(new RateLimitError());
+      const msBeforeNext = (err as { msBeforeNext?: number }).msBeforeNext ?? 60_000;
+      next(new RateLimitError(limitMessage(operation, formatWait(msBeforeNext))));
     }
   };
 };

@@ -5,6 +5,7 @@
 
 import type { Document } from "@/types/document";
 import type { Citation, Conversation, Message } from "@/types/conversation";
+import type { UsageLimits } from "@/types/limits";
 
 const getBaseUrl = () =>
   process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
@@ -232,6 +233,10 @@ export const api = {
         `/api/workspaces/${workspaceId}/documents/${documentId}`,
         { method: "DELETE" }
       ),
+  },
+
+  limits: {
+    get: () => request<UsageLimits>("/api/limits"),
   },
 
   conversations: {

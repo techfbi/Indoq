@@ -45,7 +45,7 @@ export const useUploadDocument = (workspaceId: string) => {
       });
     },
     onError: (error: Error) => {
-      console.error("Document upload failed:", error.message);
+      console.warn("Document upload failed:", error.message);
     },
   });
 };
@@ -69,7 +69,7 @@ export const useRetryDocument = (workspaceId: string) => {
       );
     },
     onError: (error: Error) => {
-      console.error("Document retry failed:", error.message);
+      console.warn("Document retry failed:", error.message);
     },
   });
 };
@@ -87,7 +87,7 @@ export const useDeleteDocument = (workspaceId: string) => {
       });
     },
     onError: (error: Error) => {
-      console.error("Document deletion failed:", error.message);
+      console.warn("Document deletion failed:", error.message);
     },
   });
 };

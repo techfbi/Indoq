@@ -29,12 +29,12 @@ const HangingTag = ({ tag, index }: { tag: (typeof TAGS)[number]; index: number 
       ease: "easeInOut",
     }}
   >
-    <span className="w-px flex-1 bg-linear-to-b from-transparent via-[#8b5cf6]/50 to-[#b794f6]" />
-    <span className="h-2 w-2 rounded-full bg-[#c4b5fd] shadow-[0_0_10px_2px_rgba(167,139,250,0.8)]" />
+    <span className="w-px flex-1 bg-white/20" />
+    <span className="h-1.5 w-1.5 rounded-full bg-[#a78bfa]" />
     <span
       className={
         tag.highlight
-          ? "-mt-1 whitespace-nowrap rounded-lg bg-[#7c3aed] px-3 py-1.5 text-xs text-white shadow-[0_8px_24px_rgba(124,58,237,0.45)]"
+          ? "-mt-1 whitespace-nowrap rounded-lg bg-[#6f2da8] px-3 py-1.5 text-xs text-white"
           : "-mt-1 whitespace-nowrap rounded-lg border border-white/15 bg-[#1a1530]/90 px-3 py-1.5 text-xs text-white/85"
       }
       style={{ rotate: `${tag.tilt}deg` }}

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import { brand } from "@/config/brand";
 import { EASE_OUT } from "@/lib/motion";
+import LogoMark from "./LogoMark";
 
 const SECTIONS = [
   { href: "#how-it-works", label: "How it works" },
@@ -17,10 +18,10 @@ const LandingNav = () => (
     initial={{ opacity: 0, y: -24 }}
     animate={{ opacity: 1, y: 0 }}
     transition={{ duration: 0.8, ease: EASE_OUT }}
-    className="relative z-20 mx-auto flex w-full max-w-5xl items-center justify-between rounded-full border border-white/10 bg-white/6 py-2 pl-5 pr-2 backdrop-blur-xl"
+    className="relative z-20 mx-auto flex w-full max-w-5xl items-center justify-between rounded-full border border-white/10 bg-[#0d0b16]/75 py-2 pl-3 pr-2 backdrop-blur-xl"
   >
-    <Link href="/" className="font-display text-lg font-bold tracking-tight text-white">
-      {brand.name}
+    <Link href="/" aria-label={`${brand.name} home`} className="flex items-center rounded-lg">
+      <LogoMark className="h-8 w-8" />
     </Link>
 
     <div className="hidden items-center gap-8 md:flex">

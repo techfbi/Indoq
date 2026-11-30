@@ -9,27 +9,6 @@ import RevealText from "./RevealText";
   to action. All content describes what Indoq really does.
 */
 
-const Sparkles = () => (
-  <div aria-hidden="true" className="absolute inset-x-6 bottom-6 h-24">
-    {[
-      [8, 60, 3], [18, 30, 2], [30, 70, 4], [44, 40, 2], [56, 80, 3],
-      [66, 20, 2], [74, 55, 5], [86, 35, 2], [92, 75, 3], [38, 10, 2],
-    ].map(([x, y, size], index) => (
-      <span
-        key={index}
-        className="landing-twinkle absolute rounded-full bg-white"
-        style={{
-          left: `${x}%`,
-          top: `${y}%`,
-          width: size,
-          height: size,
-          animationDelay: `${index * 0.35}s`,
-        }}
-      />
-    ))}
-  </div>
-);
-
 const InspectorShot = () => (
   <div className="absolute -bottom-10 -right-6 left-10 top-12 perspective-[1000px] sm:left-16">
     <div
@@ -91,7 +70,6 @@ const Bento = () => (
         <p className="mt-4 text-sm leading-relaxed text-white/80">
           Click any citation to open the exact passage the answer came from.
         </p>
-        <Sparkles />
       </FadeUp>
 
       <FadeUp delay={0.1} className="landing-card relative min-h-80 overflow-hidden rounded-3xl md:col-span-2">

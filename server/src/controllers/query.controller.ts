@@ -6,6 +6,14 @@ import type { QueryBody } from "../validators/query.schema.js";
 import type { ConversationMessage } from "../services/ai/groqProvider.js";
 import type { Citation } from "../types/database.js";
 import { logger } from "../utils/logger.js";
+import { LIMITS } from "../config/limits.js";
+import { DailyLimitError } from "../utils/errors.js";
+import {
+  formatTokens,
+  formatWait,
+  getAllowance,
+  recordUsage,
+} from "../services/usage/usageAllowance.js";
 
 export const queryController = {
   query: async (req: Request, res: Response, next: NextFunction): Promise<void> => {
@@ -17,6 +25,17 @@ export const queryController = {
     try {
       //Security check if user actually own this workspace
       await workspaceRepo.verifyOwnership(workspaceId, userId);
+
+      /*
+        Refuse before anything is saved or sent to the model when the
+        daily question allowance cannot cover a typical answer.
+      */
+      const allowance = await getAllowance("chat", userId);
+      if (allowance.remaining < LIMITS.MIN_CHAT_TOKENS_TO_ASK) {
+        throw new DailyLimitError(
+          `You have used today's question allowance (${formatTokens(allowance.limit)} tokens). It resets ${formatWait(allowance.resetsInMs)}. Long conversations use more, so start a new chat when you are back.`
+        );
+      }
 
       /*
         Resolve or create conversation.
@@ -101,15 +120,18 @@ export const queryController = {
         onComplete: async (
           text: string,
           citations: Citation[],
-          model: string
+          model: string,
+          tokensUsed: number
         ) => {
           fullText = text;
+          await recordUsage("chat", userId, tokensUsed);
 
           // model records which model actually answered, primary or fallback
           const queryMetadata = {
             generation_ms: Date.now() - startMs,
             chunks_used: citations.length,
             model,
+            estimated_tokens: tokensUsed,
           };
 
           await conversationRepo.addMessage(

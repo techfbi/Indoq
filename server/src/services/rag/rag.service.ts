@@ -15,7 +15,8 @@ export interface RAGStreamOptions {
   onComplete: (
     fullText: string,
     citations: Citation[],
-    model: string
+    model: string,
+    tokensUsed: number
   ) => void | Promise<void>;
 }
 
@@ -63,7 +64,7 @@ export const ragStream = async (options: RAGStreamOptions): Promise<void> => {
       fullText += token;
       options.onToken(token);
     },
-    onComplete: async (_text, model) => {
+    onComplete: async (_text, model, tokensUsed) => {
       const citations = await mapCitations(
         fullText,
         context.citationMap,
@@ -79,7 +80,7 @@ export const ragStream = async (options: RAGStreamOptions): Promise<void> => {
         model,
       });
 
-      await options.onComplete(fullText, citations, model);
+      await options.onComplete(fullText, citations, model, tokensUsed);
     },
   });
 };

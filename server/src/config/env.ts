@@ -3,6 +3,14 @@ import dotenv from "dotenv";
 
 dotenv.config();
 
+// A positive number read from .env, decimals allowed (1.5 MB)
+const requiredLimit = z
+  .string({ error: "Missing. Set it in .env, see .env.example" })
+  .trim()
+  .min(1, "Empty. Set it in .env, see .env.example")
+  .transform(Number)
+  .pipe(z.number({ error: "Must be a number" }).positive("Must be greater than 0"));
+
 const envSchema = z.object({
   NODE_ENV: z.enum(["development", "production", "test"]).default("development"),
   PORT: z.string().default("4000").transform(Number),
@@ -23,13 +31,27 @@ const envSchema = z.object({
 
   CLIENT_URL: z.string().url().default("http://localhost:3000"),
 
-  MAX_FILE_SIZE_MB: z.string().default("50").transform(Number),
-  MAX_FILES_PER_WORKSPACE: z.string().default("20").transform(Number),
-  MAX_WORKSPACE_STORAGE_MB: z.string().default("500").transform(Number),
+  /*
+    Usage limits. All required, with no fallback in code, so the values
+    live in one place (.env) and a missing one stops the server at
+    startup instead of silently using a number nobody chose.
+    See .env.example for every name.
+  */
+  MAX_FILE_SIZE_MB: requiredLimit,
+  MAX_FILES_PER_WORKSPACE: requiredLimit,
+  MAX_WORKSPACE_STORAGE_MB: requiredLimit,
 
-  UPLOAD_RATE_LIMIT_PER_HOUR: z.string().default("10").transform(Number),
-  QUERY_RATE_LIMIT_PER_HOUR: z.string().default("60").transform(Number),
-  LOGIN_RATE_LIMIT_PER_15MIN: z.string().default("10").transform(Number),
+  UPLOAD_RATE_LIMIT_PER_HOUR: requiredLimit,
+  RETRY_RATE_LIMIT_PER_HOUR: requiredLimit,
+  QUERY_RATE_LIMIT_PER_HOUR: requiredLimit,
+  LOGIN_RATE_LIMIT_PER_15MIN: requiredLimit,
+
+  // Daily token allowances per user. Embedding tokens are paid (OpenAI),
+  // chat tokens count against the Groq free quota.
+  DAILY_EMBEDDING_TOKENS_PER_USER: requiredLimit,
+  DAILY_CHAT_TOKENS_PER_USER: requiredLimit,
+  // A question is refused when less than this is left today
+  MIN_CHAT_TOKENS_TO_ASK: requiredLimit,
 });
 
 const parsed = envSchema.safeParse(process.env);

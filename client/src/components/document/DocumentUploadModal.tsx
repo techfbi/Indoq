@@ -2,7 +2,9 @@
 
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
-import { useUploadDocument } from "@/hooks/useDocuments";
+import { useDocuments, useUploadDocument } from "@/hooks/useDocuments";
+import { useLimits } from "@/hooks/useLimits";
+import { checkUpload, formatBytes } from "@/lib/uploadLimits";
 import { useUIStore } from "@/store/ui.store";
 import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
@@ -11,7 +13,7 @@ interface DocumentUploadModalProps {
   workspaceId: string;
 }
 
-const MAX_FILE_SIZE_BYTES = 20 * 1024 * 1024; // 20 megabytes
+// Used only until the server limits have loaded
 const ALLOWED_EXTENSIONS = [".pdf", ".docx", ".txt", ".md"];
 
 export const DocumentUploadModal = ({
@@ -31,6 +33,23 @@ export const DocumentUploadModal = ({
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const { mutate: uploadDoc, isPending } = useUploadDocument(workspaceId);
+
+  /*
+    Limits come from the server so the pane always matches what the
+    server enforces. Usage is worked out from the documents list.
+  */
+  const { data: limits } = useLimits(open);
+  const { data: documents = [] } = useDocuments(workspaceId);
+  const workspaceUsage = {
+    documentCount: documents.length,
+    usedBytes: documents.reduce((sum, doc) => sum + doc.file_size, 0),
+  };
+  const workspaceFull = limits
+    ? workspaceUsage.documentCount >= limits.upload.maxFilesPerWorkspace
+    : false;
+  const storagePercent = limits
+    ? Math.min(100, (workspaceUsage.usedBytes / limits.upload.maxWorkspaceStorageBytes) * 100)
+    : 0;
 
   /*
     Resets local form state and closes the modal without synchronous setState in useEffect
@@ -57,17 +76,15 @@ export const DocumentUploadModal = ({
 
   const validateSelectedFile = (selectedFile: File): boolean => {
     const lowerName = selectedFile.name.toLowerCase();
-    const hasValidExt = ALLOWED_EXTENSIONS.some((ext) =>
-      lowerName.endsWith(ext)
-    );
+    const problem = limits
+      ? checkUpload(selectedFile, limits.upload, workspaceUsage)
+      : ALLOWED_EXTENSIONS.some((ext) => lowerName.endsWith(ext))
+        ? null
+        : "This file type is not supported. Upload a PDF, DOCX, TXT or MD file.";
 
-    if (!hasValidExt) {
-      setErrorMessage("Supported file types are PDF, DOCX, TXT, and MD");
-      return false;
-    }
-
-    if (selectedFile.size > MAX_FILE_SIZE_BYTES) {
-      setErrorMessage("File exceeds the 20MB limit");
+    if (problem) {
+      setErrorMessage(problem);
+      setUploadFailed(false);
       return false;
     }
 
@@ -255,11 +272,64 @@ export const DocumentUploadModal = ({
                         Click or drag a file to upload
                       </p>
                       <p className="text-xs text-text-secondary mt-1">
-                        PDF, DOCX, TXT, or MD up to 20MB
+                        PDF, DOCX, TXT or MD
+                        {limits &&
+                          `, up to ${formatBytes(limits.upload.maxFileSizeBytes)}`}
                       </p>
                     </div>
                   )}
                 </div>
+
+                {/* Limits and what this workspace has used */}
+                {limits && (
+                  <div className="rounded-md border border-border bg-surface-raised px-3 py-2.5 text-xs text-text-secondary space-y-1.5">
+                    <div className="flex items-center justify-between">
+                      <span>Documents in this workspace</span>
+                      <span
+                        className={
+                          workspaceFull ? "text-danger font-medium" : "text-text-primary"
+                        }
+                      >
+                        {workspaceUsage.documentCount} of{" "}
+                        {limits.upload.maxFilesPerWorkspace}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span>Storage used</span>
+                      <span className="text-text-primary">
+                        {formatBytes(workspaceUsage.usedBytes)} of{" "}
+                        {formatBytes(limits.upload.maxWorkspaceStorageBytes)}
+                      </span>
+                    </div>
+                    <div
+                      className="h-1 rounded-full bg-border overflow-hidden"
+                      role="progressbar"
+                      aria-label="Workspace storage used"
+                      aria-valuenow={Math.round(storagePercent)}
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                    >
+                      <div
+                        className={storagePercent >= 90 ? "h-full bg-danger" : "h-full bg-accent"}
+                        style={{ width: `${storagePercent}%` }}
+                      />
+                    </div>
+                    <p className="text-text-disabled">
+                      Up to {limits.upload.uploadsPerHour} uploads per hour.{" "}
+                      {limits.allowances.embedding.remaining.toLocaleString("en-US")} of{" "}
+                      {limits.allowances.embedding.limit.toLocaleString("en-US")} processing
+                      tokens left today.
+                    </p>
+                  </div>
+                )}
+
+                {workspaceFull && !errorMessage && limits && (
+                  <p role="status" className="text-xs text-danger">
+                    This workspace already has {workspaceUsage.documentCount} of{" "}
+                    {limits.upload.maxFilesPerWorkspace} documents. Delete one to make
+                    room, then upload again.
+                  </p>
+                )}
 
                 {file && (
                   <div>
@@ -319,7 +389,7 @@ export const DocumentUploadModal = ({
                   </Button>
                   <Button
                     type="submit"
-                    disabled={!file || isPending}
+                    disabled={!file || isPending || workspaceFull}
                     className="w-auto px-5 whitespace-nowrap"
                   >
                     {isPending
