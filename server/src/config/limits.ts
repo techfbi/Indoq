@@ -35,15 +35,15 @@ export const LIMITS = {
   MAX_PAGES_PER_DOCUMENT: 800,
 
   UPLOAD_RATE_LIMIT_PER_HOUR: env.UPLOAD_RATE_LIMIT_PER_HOUR,
-  RETRY_RATE_LIMIT_PER_HOUR: 30, // separate from uploads, a retry stores no new file
+  RETRY_RATE_LIMIT_PER_HOUR: env.RETRY_RATE_LIMIT_PER_HOUR, // separate from uploads, a retry stores no new file
   QUERY_RATE_LIMIT_PER_HOUR: env.QUERY_RATE_LIMIT_PER_HOUR,
   LOGIN_RATE_LIMIT_PER_15MIN: env.LOGIN_RATE_LIMIT_PER_15MIN,
 
   // Rolling 24 hour token allowances per user, see services/usage
   DAILY_EMBEDDING_TOKENS_PER_USER: env.DAILY_EMBEDDING_TOKENS_PER_USER,
   DAILY_CHAT_TOKENS_PER_USER: env.DAILY_CHAT_TOKENS_PER_USER,
-  // A question is refused when less than this is left, a typical answer uses 3,000 to 10,000
-  MIN_CHAT_TOKENS_TO_ASK: 3000,
+  // A question is refused when less than this is left, a typical answer uses 3,000 to 10,000 tokens
+  MIN_CHAT_TOKENS_TO_ASK: env.MIN_CHAT_TOKENS_TO_ASK,
 
   INGESTION_TIMEOUT_MS: 5 * 60 * 1000,
   EMBEDDING_BATCH_SIZE: 100,
