@@ -131,16 +131,17 @@ export const documentService = {
 
     if (existing.length >= LIMITS.MAX_FILES_PER_WORKSPACE) {
       throw new ValidationError(
-        `This workspace has reached the limit of ${LIMITS.MAX_FILES_PER_WORKSPACE} documents`
+        `This workspace already has ${existing.length} of ${LIMITS.MAX_FILES_PER_WORKSPACE} documents. Delete one to make room, then upload again.`
       );
     }
 
     const usedBytes = existing.reduce((sum, f) => sum + f.file_size, 0);
 
     if (usedBytes + file.size > LIMITS.MAX_WORKSPACE_STORAGE_BYTES) {
+      const toMB = (bytes: number) => (bytes / 1024 / 1024).toFixed(1);
       const limitMB = LIMITS.MAX_WORKSPACE_STORAGE_BYTES / 1024 / 1024;
       throw new ValidationError(
-        `This file would take the workspace over its ${limitMB}MB storage limit`
+        `This file needs ${toMB(file.size)} MB but the workspace has ${toMB(Math.max(0, LIMITS.MAX_WORKSPACE_STORAGE_BYTES - usedBytes))} MB of its ${limitMB} MB left. Delete a document or choose a smaller file.`
       );
     }
 

@@ -41,9 +41,20 @@ export class RateLimitError extends AppError {
   }
 }
 
+// A daily token allowance is used up. The message says when it resets.
+export class DailyLimitError extends AppError {
+  constructor(message: string) {
+    super(message, 429, "DAILY_LIMIT_REACHED");
+  }
+}
+
 export class FileTooLargeError extends AppError {
   constructor(limitMB: number) {
-    super(`File exceeds the ${limitMB}MB limit`, 413, "FILE_TOO_LARGE");
+    super(
+      `This file is larger than the ${limitMB} MB limit. Compress it or split it into smaller files, then upload again.`,
+      413,
+      "FILE_TOO_LARGE"
+    );
   }
 }
 

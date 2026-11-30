@@ -151,6 +151,30 @@ export const chunkRepo = {
     return data;
   },
 
+  /*
+    Estimated tokens still to embed for a document, used to check the
+    daily allowance before paying. Read in pages because the database
+    API returns at most 1,000 rows per request.
+  */
+  pendingTokenTotal: async (documentId: string): Promise<number> => {
+    const PAGE = 1000;
+    let total = 0;
+
+    for (let from = 0; ; from += PAGE) {
+      const { data, error } = await supabaseAdmin
+        .from("document_chunks")
+        .select("token_count")
+        .eq("document_id", documentId)
+        .is("embedding", null)
+        .order("chunk_index")
+        .range(from, from + PAGE - 1);
+
+      if (error) throw error;
+      total += data.reduce((sum, row) => sum + (row.token_count ?? 0), 0);
+      if (data.length < PAGE) return total;
+    }
+  },
+
   // Stores embeddings as soon as they are paid for
   saveEmbeddings: async (
     chunks: PendingChunk[],

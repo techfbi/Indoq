@@ -23,13 +23,18 @@ const envSchema = z.object({
 
   CLIENT_URL: z.string().url().default("http://localhost:3000"),
 
-  MAX_FILE_SIZE_MB: z.string().default("50").transform(Number),
-  MAX_FILES_PER_WORKSPACE: z.string().default("20").transform(Number),
-  MAX_WORKSPACE_STORAGE_MB: z.string().default("500").transform(Number),
+  MAX_FILE_SIZE_MB: z.string().default("2").transform(Number),
+  MAX_FILES_PER_WORKSPACE: z.string().default("3").transform(Number),
+  MAX_WORKSPACE_STORAGE_MB: z.string().default("5").transform(Number),
 
-  UPLOAD_RATE_LIMIT_PER_HOUR: z.string().default("10").transform(Number),
+  UPLOAD_RATE_LIMIT_PER_HOUR: z.string().default("4").transform(Number),
   QUERY_RATE_LIMIT_PER_HOUR: z.string().default("60").transform(Number),
   LOGIN_RATE_LIMIT_PER_15MIN: z.string().default("10").transform(Number),
+
+  // Daily token allowances per user. Embedding tokens are paid (OpenAI),
+  // chat tokens count against the Groq free quota.
+  DAILY_EMBEDDING_TOKENS_PER_USER: z.string().default("300000").transform(Number),
+  DAILY_CHAT_TOKENS_PER_USER: z.string().default("150000").transform(Number),
 });
 
 const parsed = envSchema.safeParse(process.env);

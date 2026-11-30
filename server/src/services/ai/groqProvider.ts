@@ -25,7 +25,12 @@ export interface StreamOptions {
   userQuery: string;
   onToken: (token: string) => void;
   // model is the one that actually answered, primary or fallback
-  onComplete: (fullText: string, model: string) => void | Promise<void>;
+  // tokensUsed is an estimate of prompt plus answer, 4 characters per token
+  onComplete: (
+    fullText: string,
+    model: string,
+    tokensUsed: number
+  ) => void | Promise<void>;
 }
 
 export interface ConversationMessage {
@@ -118,7 +123,9 @@ export const streamGroqResponse = async (
       done event surfaces in the catch below and reaches the client
       as an SSE error event, instead of an unhandled rejection.
     */
-    await options.onComplete(fullText, useModel);
+    const promptChars = messages.reduce((sum, m) => sum + (m.content?.length ?? 0), 0);
+    const tokensUsed = Math.ceil((promptChars + fullText.length) / 4);
+    await options.onComplete(fullText, useModel, tokensUsed);
   } catch (err: unknown) {
     const isRateLimit = err instanceof Groq.APIError && err.status === 429;
     const isUnavailable = err instanceof Groq.APIError && err.status === 503;

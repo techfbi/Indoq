@@ -29,6 +29,7 @@ export interface QueryMetadata {
   generation_ms?: number;
   chunks_used?: number;
   model?: string;
+  estimated_tokens?: number;
 }
 
 export type Database = {
