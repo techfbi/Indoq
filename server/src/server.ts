@@ -12,9 +12,20 @@ import { startIngestionWorker } from "./jobs/ingestion.worker.js";
 import queryRoutes from "./routes/query.js";
 import limitsRoutes from "./routes/limits.js";
 import statusRoutes from "./routes/status.js";
+import authRoutes from "./routes/auth.js";
 import { workspaceConversationRouter, conversationRouter } from "./routes/conversations.js";
 
 const app = express();
+
+/*
+  In production the API sits behind Vercel's proxy, so the socket address
+  is the proxy, not the visitor. Trusting one hop makes req.ip the real
+  visitor IP from X-Forwarded-For, which the signed out rate limits key
+  by. Without it every visitor would share a single limit.
+*/
+if (env.NODE_ENV === "production") {
+  app.set("trust proxy", 1);
+}
 
 // Security headers
 app.use(helmet());
@@ -76,6 +87,7 @@ app.use("/api/workspaces/:workspaceId/query", queryRoutes);
 app.use("/api/workspaces/:workspaceId/conversations", workspaceConversationRouter);
 app.use("/api/conversations", conversationRouter);
 app.use("/api/limits", limitsRoutes);
+app.use("/api/auth", authRoutes);
 
 // 404 handler, must come after all routes
 app.use((_req, res) => {
