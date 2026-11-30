@@ -10,7 +10,7 @@ interface Star {
   phase: number;
 }
 
-const STAR_DENSITY = 1 / 9000;
+const STAR_DENSITY = 1 / 28000;
 
 /*
   Slowly drifting, twinkling stars drawn on one canvas behind the
@@ -43,8 +43,8 @@ const Starfield = () => {
       stars = Array.from({ length: count }, () => ({
         x: Math.random() * width,
         y: Math.random() * height,
-        size: Math.random() < 0.15 ? 1.6 + Math.random() : 0.4 + Math.random() * 0.8,
-        speed: 2 + Math.random() * 6,
+        size: 0.4 + Math.random() * 0.7,
+        speed: 1 + Math.random() * 3,
         phase: Math.random() * Math.PI * 2,
       }));
     };
@@ -52,7 +52,7 @@ const Starfield = () => {
     const draw = (time: number) => {
       context.clearRect(0, 0, width, height);
       for (const star of stars) {
-        const twinkle = still ? 0.7 : 0.45 + 0.55 * Math.abs(Math.sin(time / 1400 + star.phase));
+        const twinkle = still ? 0.35 : 0.2 + 0.25 * Math.abs(Math.sin(time / 2600 + star.phase));
         context.globalAlpha = twinkle;
         context.fillStyle = "#e9dcff";
         context.beginPath();

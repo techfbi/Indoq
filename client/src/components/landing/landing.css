@@ -1,7 +1,8 @@
 /*
-  Landing page only. The landing is always dark, with glow and glass
-  inspired by the reference video. The app keeps its own flat theme,
-  so none of this is used outside components/landing.
+  Landing page only. The landing is always dark and mostly flat:
+  solid surfaces, no gradients on cards or buttons, and only faint
+  light effects. The app keeps its own theme, so none of this is used
+  outside components/landing.
 */
 .landing {
   --landing-bg: #05040a;
@@ -34,68 +35,62 @@
   outline-offset: 3px;
 }
 
-.landing-gradient-text {
-  background: linear-gradient(90deg, #a78bfa, #c4b5fd 50%, #8b5cf6);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+/* One highlighted word in the hero, a plain colour */
+.landing-highlight {
+  color: #a78bfa;
 }
 
-/* Dark glass surface used for product views */
+/* Surface used for product views */
 .landing-panel {
-  background: linear-gradient(180deg, rgba(28, 24, 44, 0.96), rgba(14, 12, 24, 0.98));
+  background: #110e1c;
   border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow:
-    0 0 0 1px rgba(139, 92, 246, 0.12),
-    0 30px 80px rgba(0, 0, 0, 0.6),
-    0 -20px 80px rgba(139, 92, 246, 0.12);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
 }
 
-/* Cards on the page, a faint violet tint over black */
+/* Cards on the page */
 .landing-card {
-  background: linear-gradient(160deg, rgba(40, 32, 72, 0.55), rgba(12, 10, 22, 0.9));
+  background: #0d0b16;
   border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
 }
 
 .landing-accent-card {
-  background: linear-gradient(160deg, #8b5cf6 0%, #6f2da8 60%, #4c1d95 100%);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  box-shadow: 0 20px 60px rgba(111, 45, 168, 0.35);
+  background: var(--landing-brand);
+  border: 1px solid rgba(255, 255, 255, 0.12);
 }
 
 .landing-icon {
-  background: linear-gradient(145deg, #a78bfa, #6f2da8);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.4),
-    0 8px 24px rgba(139, 92, 246, 0.45);
+  background: var(--landing-brand);
 }
 
-/* The glowing chip the pipeline feeds into */
+/* On a purple card the tile would vanish, so it gets a light tint */
+.landing-accent-card .landing-icon {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+/* The chip the pipeline feeds into. Flat, with a faint glow on large screens only */
 .landing-chip {
-  background: linear-gradient(145deg, #a78bfa 0%, #7c3aed 45%, #5b21b6 100%);
-  border: 6px solid rgba(196, 181, 253, 0.25);
-  box-shadow:
-    inset 0 2px 0 rgba(255, 255, 255, 0.45),
-    0 0 40px rgba(139, 92, 246, 0.7),
-    0 0 120px rgba(139, 92, 246, 0.35);
-  animation: landing-chip-glow 3.6s ease-in-out infinite;
+  background: var(--landing-brand);
+  border: 1px solid rgba(196, 181, 253, 0.3);
+}
+
+@media (min-width: 1024px) {
+  .landing-chip {
+    box-shadow: 0 0 36px rgba(139, 92, 246, 0.22);
+    animation: landing-chip-glow 5s ease-in-out infinite;
+  }
 }
 
 @keyframes landing-chip-glow {
   50% {
-    box-shadow:
-      inset 0 2px 0 rgba(255, 255, 255, 0.45),
-      0 0 60px rgba(167, 139, 250, 0.9),
-      0 0 160px rgba(139, 92, 246, 0.45);
+    box-shadow: 0 0 48px rgba(139, 92, 246, 0.32);
   }
 }
 
-/* A short bright dash travelling along each feed line */
+/* A short dash travelling along each feed line */
 .landing-trace-pulse {
-  stroke-dasharray: 40 400;
-  animation: landing-trace 2.8s linear infinite;
-  filter: drop-shadow(0 0 4px #a78bfa);
+  stroke-dasharray: 30 410;
+  opacity: 0.7;
+  animation: landing-trace 3.4s linear infinite;
 }
 
 @keyframes landing-trace {
@@ -107,18 +102,7 @@
   }
 }
 
-.landing-twinkle {
-  animation: landing-twinkle 2.4s ease-in-out infinite;
-  box-shadow: 0 0 6px rgba(255, 255, 255, 0.9);
-}
-
-@keyframes landing-twinkle {
-  50% {
-    opacity: 0.25;
-  }
-}
-
-/* Diagonal beams of light behind the hero */
+/* Faint diagonal light behind the hero */
 .landing-beam {
   position: absolute;
   top: -20%;
@@ -128,8 +112,8 @@
   background: linear-gradient(
     180deg,
     rgba(196, 181, 253, 0) 0%,
-    rgba(167, 139, 250, 0.22) 45%,
-    rgba(196, 181, 253, 0.05) 100%
+    rgba(167, 139, 250, 0.06) 45%,
+    rgba(196, 181, 253, 0) 100%
   );
   filter: blur(40px);
   transform: rotate(-32deg);
@@ -140,28 +124,19 @@
   position: absolute;
   top: -10%;
   left: 4%;
-  width: 2px;
+  width: 1px;
   height: 95%;
-  background: linear-gradient(180deg, transparent, rgba(237, 233, 254, 0.9) 70%, transparent);
-  filter: blur(1px);
+  background: linear-gradient(180deg, transparent, rgba(237, 233, 254, 0.28) 70%, transparent);
   transform: rotate(-32deg);
   transform-origin: top left;
-  box-shadow: 0 0 24px 6px rgba(167, 139, 250, 0.35);
-  animation: landing-streak 6s ease-in-out infinite;
 }
 
-@keyframes landing-streak {
-  50% {
-    opacity: 0.55;
-  }
-}
-
-/* Spotlight falling from the closing button */
+/* Soft light falling from the closing button */
 .landing-cta-beam {
   background: radial-gradient(
     ellipse 50% 100% at 50% 0%,
-    rgba(196, 181, 253, 0.55),
-    rgba(139, 92, 246, 0.25) 40%,
+    rgba(196, 181, 253, 0.14),
+    rgba(139, 92, 246, 0.06) 40%,
     transparent 75%
   );
   filter: blur(18px);
@@ -169,14 +144,12 @@
 
 @media (prefers-reduced-motion: reduce) {
   .landing-chip,
-  .landing-trace-pulse,
-  .landing-twinkle,
-  .landing-streak {
+  .landing-trace-pulse {
     animation: none;
   }
 
   .landing-trace-pulse {
     stroke-dasharray: none;
-    opacity: 0.4;
+    opacity: 0.3;
   }
 }

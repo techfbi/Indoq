@@ -90,7 +90,7 @@ const ProductPreview = () => (
       {/* Source inspector */}
       <aside className="hidden border-l border-white/10 p-4 lg:block">
         <p className="mb-3 text-[11px] uppercase tracking-wider text-white/40">Source</p>
-        <div className="rounded-xl bg-linear-to-br from-[#6f2da8] to-[#4c1d95] p-3.5">
+        <div className="rounded-xl bg-[#6f2da8] p-3.5">
           <p className="text-[11px] font-medium text-white">Lease agreement.pdf</p>
           <p className="mt-0.5 text-[10px] text-white/60">Page 7 · Termination</p>
           <p className="mt-3 text-[11px] leading-relaxed text-white/90">

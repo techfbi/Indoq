@@ -81,14 +81,14 @@ const Pipeline = () => (
       >
         {FEEDS.map((d) => (
           <g key={d}>
-            <path d={d} stroke="rgba(167,139,250,0.22)" strokeWidth="10" strokeLinecap="round" />
-            <path d={d} className="landing-trace-pulse" stroke="#c4b5fd" strokeWidth="2" strokeLinecap="round" />
+            <path d={d} stroke="rgba(167,139,250,0.18)" strokeWidth="2" strokeLinecap="round" />
+            <path d={d} className="landing-trace-pulse" stroke="#c4b5fd" strokeWidth="1.5" strokeLinecap="round" />
           </g>
         ))}
         {TRACES.map((trace) => (
           <g key={trace.d}>
-            <path d={trace.d} stroke="rgba(167,139,250,0.55)" strokeWidth="1.2" />
-            <circle cx={trace.end[0]} cy={trace.end[1]} r="2.6" fill="#c4b5fd" />
+            <path d={trace.d} stroke="rgba(167,139,250,0.3)" strokeWidth="1" />
+            <circle cx={trace.end[0]} cy={trace.end[1]} r="2" fill="rgba(196,181,253,0.6)" />
           </g>
         ))}
       </svg>
@@ -117,7 +117,7 @@ const Pipeline = () => (
           </FadeUp>
         ))}
       </div>
-      <div className="mx-auto h-10 w-px bg-linear-to-b from-[#a78bfa]/60 to-[#a78bfa]" />
+      <div className="mx-auto h-10 w-px bg-white/20" />
       <FadeUp className="mx-auto h-32 w-32">
         <Chip />
       </FadeUp>

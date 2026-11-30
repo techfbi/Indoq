@@ -33,7 +33,7 @@ const Hero = () => {
         lines={[
           "Your documents,",
           <>
-            <span className="landing-gradient-text">finally</span> answerable.
+            <span className="landing-highlight">finally</span> answerable.
           </>,
         ]}
       />
