@@ -1,4 +1,11 @@
 /*
+  Vercel type checks each entry file on its own, following imports only,
+  so a declaration that is not referenced is never seen. This line makes
+  the worker module's types part of this file wherever it is checked.
+*/
+/// <reference path="../../types/pdfjs-worker.d.ts" />
+
+/*
   Loads pdf-parse safely on servers without a browser, including Vercel.
 
   pdf-parse uses Mozilla's pdf.js. When pdf.js loads it runs
