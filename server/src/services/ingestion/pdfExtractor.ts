@@ -1,16 +1,19 @@
-import { PDFParse } from "pdf-parse";
+import type { PDFParse } from "pdf-parse";
+import { loadPdfParse } from "./pdfRuntime.js";
 
 /*
   Opens a PDF, runs one operation, and always releases it.
   pdf-parse v2 exports a PDFParse class, not a callable function.
   The buffer is copied because the parser may take ownership of the
   memory it is given, and each PDF is opened twice during ingestion.
+  The library itself is loaded on first use, see pdfRuntime.ts for why.
 */
 const withPdf = async <T>(
   buffer: Buffer,
   operation: (parser: PDFParse) => Promise<T>
 ): Promise<T> => {
-  const parser = new PDFParse({ data: new Uint8Array(buffer) });
+  const { PDFParse: Parser } = await loadPdfParse();
+  const parser = new Parser({ data: new Uint8Array(buffer) });
   try {
     return await operation(parser);
   } finally {
