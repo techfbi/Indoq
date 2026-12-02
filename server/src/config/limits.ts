@@ -38,7 +38,6 @@ export const LIMITS = {
   UPLOAD_RATE_LIMIT_PER_HOUR: env.UPLOAD_RATE_LIMIT_PER_HOUR,
   RETRY_RATE_LIMIT_PER_HOUR: env.RETRY_RATE_LIMIT_PER_HOUR, // separate from uploads, a retry stores no new file
   QUERY_RATE_LIMIT_PER_HOUR: env.QUERY_RATE_LIMIT_PER_HOUR,
-  LOGIN_RATE_LIMIT_PER_15MIN: env.LOGIN_RATE_LIMIT_PER_15MIN,
 
   // Rolling 24 hour token allowances per user, see services/usage
   DAILY_EMBEDDING_TOKENS_PER_USER: env.DAILY_EMBEDDING_TOKENS_PER_USER,

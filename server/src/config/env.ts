@@ -57,7 +57,6 @@ const envSchema = z.object({
   UPLOAD_RATE_LIMIT_PER_HOUR: requiredLimit,
   RETRY_RATE_LIMIT_PER_HOUR: requiredLimit,
   QUERY_RATE_LIMIT_PER_HOUR: requiredLimit,
-  LOGIN_RATE_LIMIT_PER_15MIN: requiredLimit,
 
   // Daily token allowances per user. Embedding tokens are paid (OpenAI),
   // chat tokens count against the Groq free quota.
