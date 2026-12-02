@@ -114,7 +114,16 @@ app.use(errorHandler);
 // Connect Redis on startup then start listening
 const start = async () => {
   getRedis(); // establish connection early so first request isn't slow
-  startIngestionWorker(); // start the ingestion worker to process document ingestion jobs
+  /*
+    An always running worker, unless uploads are processed per request
+    (serverless hosts, see INGESTION_MODE). There a frozen worker would
+    only hold Redis connections and leave jobs half done.
+  */
+  if (env.INGESTION_MODE === "worker") {
+    startIngestionWorker();
+  } else {
+    logger.info("Uploads are processed per request", { mode: env.INGESTION_MODE });
+  }
 
   app.listen(env.PORT, () => {
     console.log(`Indoq API running on port ${env.PORT} [${env.NODE_ENV}]`);
