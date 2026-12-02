@@ -1,9 +1,0 @@
-User-agent: *
-Allow: /
-Allow: /login
-Allow: /signup
-
-Disallow: /dashboard
-Disallow: /workspace
-
-Sitemap: https://indoq.app/sitemap.xml
