@@ -7,43 +7,13 @@ import { containsDiagram } from "@/lib/diagram";
 import { EASE_OUT } from "@/lib/motion";
 import { MessageContent } from "./MessageContent";
 import { AssistantBubble, UserBubble } from "./MessageBubble";
+import { SourceList } from "./SourceList";
 
 interface ChatMessageProps {
   message: Message;
   onSelectCitation: (citation: Citation) => void;
   index?: number;
 }
-
-// The sources an answer was built from, as small pills under the text
-const SourceChips = ({
-  citations,
-  onSelectCitation,
-}: {
-  citations: Citation[];
-  onSelectCitation: (citation: Citation) => void;
-}) => (
-  <div className="mt-4 border-t border-border pt-3">
-    <p className="mb-2 text-[11px] font-medium text-text-secondary">
-      {citations.length === 1 ? "1 source" : `${citations.length} sources`}
-    </p>
-    <div className="flex flex-wrap gap-1.5">
-      {citations.map((c) => (
-        <button
-          key={c.index}
-          type="button"
-          onClick={() => onSelectCitation(c)}
-          className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-border bg-surface-raised px-2.5 py-1 text-left text-xs text-text-secondary transition-colors hover:border-border-strong hover:text-text-primary"
-        >
-          <span className="font-mono text-[10px] text-accent">{c.index}</span>
-          <span className="max-w-40 truncate font-medium">{c.document_title}</span>
-          {c.page_number !== null && (
-            <span className="text-[10px] text-text-disabled">p.{c.page_number}</span>
-          )}
-        </button>
-      ))}
-    </div>
-  </div>
-);
 
 export const ChatMessage = ({
   message,
@@ -82,7 +52,7 @@ export const ChatMessage = ({
         >
           <MessageContent content={message.content} />
           {citations.length > 0 && (
-            <SourceChips citations={citations} onSelectCitation={onSelectCitation} />
+            <SourceList citations={citations} onSelectCitation={onSelectCitation} />
           )}
         </AssistantBubble>
       )}
