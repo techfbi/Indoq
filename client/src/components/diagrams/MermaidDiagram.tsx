@@ -15,6 +15,7 @@ import {
   getDiagramBackground,
   getMermaidThemeVariables,
 } from "./mermaidTheme";
+import { repairMermaidSvg } from "@/lib/mermaidSvg";
 
 /*
   Mermaid is large, so it is loaded on demand the first time a
@@ -153,7 +154,9 @@ export const MermaidDiagram = ({ code }: MermaidDiagramProps) => {
           themeVariables: getMermaidThemeVariables(theme, fontFamily),
         });
 
-        const { svg } = await mermaid.render(renderId, cleanCode);
+        const { svg: drawn } = await mermaid.render(renderId, cleanCode);
+        // Mermaid leaves mind map labels off centre, see lib/mermaidSvg.ts
+        const svg = repairMermaidSvg(drawn);
         if (!cancelled) setResult({ key: renderKey, status: "ready", svg });
       } catch {
         // mermaid can leave its temporary container behind after a parse error

@@ -20,17 +20,27 @@ const formatTime = (iso?: string): string => {
     : date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 };
 
-const MessageTime = ({ iso, align }: { iso?: string; align: "start" | "end" }) => {
+// The line under a bubble: its time, plus any actions such as copy
+const MessageMeta = ({
+  iso,
+  align,
+  actions,
+}: {
+  iso?: string;
+  align: "start" | "end";
+  actions?: React.ReactNode;
+}) => {
   const time = formatTime(iso);
-  if (!time) return null;
+  if (!time && !actions) return null;
   return (
-    <span
-      className={`mt-1.5 px-1 text-[10px] text-text-disabled ${
+    <div
+      className={`mt-1 flex items-center gap-2 px-1 ${
         align === "end" ? "self-end" : "self-start"
       }`}
     >
-      {time}
-    </span>
+      {time && <span className="text-[10px] text-text-disabled">{time}</span>}
+      {actions}
+    </div>
   );
 };
 
@@ -46,7 +56,7 @@ export const UserBubble = ({
     <div className="max-w-[85%] sm:max-w-xl rounded-2xl rounded-br-md border border-border bg-surface-raised px-4 py-2.5 text-sm leading-relaxed text-text-primary">
       {children}
     </div>
-    <MessageTime iso={createdAt} align="end" />
+    <MessageMeta iso={createdAt} align="end" />
   </div>
 );
 
@@ -54,11 +64,14 @@ export const AssistantBubble = ({
   children,
   createdAt,
   wide = false,
+  actions,
 }: {
   children: React.ReactNode;
   createdAt?: string;
   // Diagrams need the full width to draw into
   wide?: boolean;
+  // Buttons shown beside the time, such as copy
+  actions?: React.ReactNode;
 }) => (
   <div className="flex items-start gap-3 py-2">
     <span className="mt-0.5 shrink-0" aria-hidden="true">
@@ -69,7 +82,7 @@ export const AssistantBubble = ({
       <div className="rounded-2xl rounded-tl-md border border-border bg-surface px-4 py-3 text-sm text-text-primary shadow-[0_1px_2px_rgba(0,0,0,0.04),0_8px_24px_-12px_rgba(0,0,0,0.12)]">
         {children}
       </div>
-      <MessageTime iso={createdAt} align="start" />
+      <MessageMeta iso={createdAt} align="start" actions={actions} />
     </div>
   </div>
 );

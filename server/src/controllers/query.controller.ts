@@ -124,7 +124,6 @@ export const queryController = {
           tokensUsed: number
         ) => {
           fullText = text;
-          await recordUsage("chat", userId, tokensUsed);
 
           // model records which model actually answered, primary or fallback
           const queryMetadata = {
@@ -134,23 +133,31 @@ export const queryController = {
             estimated_tokens: tokensUsed,
           };
 
-          await conversationRepo.addMessage(
-            activeConversationId!,
-            "assistant",
-            fullText,
-            citations,
-            queryMetadata
-          );
-
           /*
             Auto-title the conversation from the first user question
             if it does not already have a title.
           */
           const isFirstMessage = allMessages.length === 0;
-          if (isFirstMessage) {
-            const title = question.slice(0, 60) + (question.length > 60 ? "..." : "");
-            await conversationRepo.updateTitle(activeConversationId!, title);
-          }
+          const title = question.slice(0, 60) + (question.length > 60 ? "..." : "");
+
+          /*
+            The writes do not depend on each other, and the client keeps
+            its caret blinking until the done event below, so they run
+            together instead of one after another.
+          */
+          await Promise.all([
+            recordUsage("chat", userId, tokensUsed),
+            conversationRepo.addMessage(
+              activeConversationId!,
+              "assistant",
+              fullText,
+              citations,
+              queryMetadata
+            ),
+            isFirstMessage
+              ? conversationRepo.updateTitle(activeConversationId!, title)
+              : Promise.resolve(),
+          ]);
 
           /*
             Send the final event with citations and conversation ID

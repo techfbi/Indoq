@@ -7,6 +7,8 @@
 */
 
 const LIGHT = {
+  // Mind map and timeline branches, a soft neutral with a hint of the brand
+  branch: "#ebe7f3",
   background: "#ffffff",
   surfaceRaised: "#f2f1ef",
   canvas: "#f8f7f5",
@@ -18,6 +20,7 @@ const LIGHT = {
 };
 
 const DARK = {
+  branch: "#2b2734",
   background: "#1a1a19",
   surfaceRaised: "#222221",
   canvas: "#111110",
@@ -43,7 +46,24 @@ export const getMermaidThemeVariables = (
 ): Record<string, string | boolean> => {
   const p = theme === "dark" ? DARK : LIGHT;
 
+  /*
+    Mind maps and timelines colour each branch from cScale0 to cScale11,
+    which Mermaid otherwise invents by rotating hues, giving a muddy mix
+    with one random bright branch. Every branch gets the same calm tint
+    instead (it also colours the branch's line), and the root takes the
+    accent (git0) so the eye lands on the topic first.
+  */
+  const sectionPalette: Record<string, string> = {
+    git0: p.accent,
+    gitBranchLabel0: "#ffffff",
+  };
+  for (let i = 0; i < 12; i++) {
+    sectionPalette[`cScale${i}`] = p.branch;
+    sectionPalette[`cScaleLabel${i}`] = p.textPrimary;
+  }
+
   return {
+    ...sectionPalette,
     darkMode: theme === "dark",
     fontFamily,
     fontSize: "13px",

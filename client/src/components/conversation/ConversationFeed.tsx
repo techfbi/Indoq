@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import type { Message, Citation } from "@/types/conversation";
 import { containsDiagram } from "@/lib/diagram";
+import { visibleStreamingText } from "@/lib/streamingMarkdown";
 import { EASE_OUT, SPRING, riseItem, staggerParent } from "@/lib/motion";
 import { ChatMessage } from "./ChatMessage";
 import { MessageContent } from "./MessageContent";
@@ -172,7 +173,8 @@ export const ConversationFeed = ({
               transition={{ duration: 0.3, ease: EASE_OUT, delay: ANSWER_HOLD_SECONDS }}
             >
               <AssistantBubble wide={containsDiagram(streamingMessage)}>
-                {streamingMessage ? (
+                {/* Until there is real text, a lone "-" or "```" would only show a caret */}
+                {visibleStreamingText(streamingMessage).trim() ? (
                   <MessageContent content={streamingMessage} isStreaming />
                 ) : (
                   <ThinkingIndicator />
