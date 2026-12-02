@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useDeferredValue, useMemo } from "react";
-import type { Citation } from "@/types/conversation";
+import { stripCitationMarkers } from "@/lib/citationText";
 import { parseContentSegments } from "@/lib/diagram";
 import {
   DiagramPlaceholder,
@@ -11,13 +11,8 @@ import { MarkdownText } from "./MarkdownText";
 
 interface MessageContentProps {
   content: string;
-  citations?: Citation[];
-  onSelectCitation?: (citation: Citation) => void;
   isStreaming?: boolean;
 }
-
-// Stable reference so memoized text does not rerender on every token
-const NO_CITATIONS: Citation[] = [];
 
 /*
   Renders assistant content as an ordered list of text and diagram
@@ -25,18 +20,18 @@ const NO_CITATIONS: Citation[] = [];
   streaming ends, an unclosed diagram (for example a response cut
   off by the token limit) is still attempted, and falls back to
   showing its source if mermaid cannot parse it.
+  [Doc N] markers are removed here; the sources are listed under the
+  answer instead, so the text reads and copies cleanly.
 */
 export const MessageContent = ({
   content,
-  citations = NO_CITATIONS,
-  onSelectCitation,
   isStreaming = false,
 }: MessageContentProps) => {
   // Lets typing and scrolling stay smooth while tokens pour in
   const deferredContent = useDeferredValue(content);
   const segments = useMemo(
-    () => parseContentSegments(deferredContent),
-    [deferredContent]
+    () => parseContentSegments(stripCitationMarkers(deferredContent, isStreaming)),
+    [deferredContent, isStreaming]
   );
 
   return (
@@ -47,8 +42,6 @@ export const MessageContent = ({
             <MarkdownText
               key={i}
               content={segment.content}
-              citations={citations}
-              onSelectCitation={onSelectCitation}
               showCaret={isStreaming && i === segments.length - 1}
             />
           );

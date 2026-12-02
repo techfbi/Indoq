@@ -1,15 +1,11 @@
 "use client";
 
-import React, { memo, useMemo } from "react";
+import React, { memo } from "react";
 import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
-import type { Citation } from "@/types/conversation";
-import { rehypeCitations } from "@/lib/rehypeCitations";
 import { cn } from "@/lib/utils";
-import { CitationBadge } from "./CitationBadge";
 
 const REMARK_PLUGINS = [remarkGfm];
-const REHYPE_PLUGINS = [rehypeCitations];
 
 /*
   Element styles for answers. Raw HTML in the source is never rendered,
@@ -109,8 +105,6 @@ const BASE_COMPONENTS: Components = {
 
 interface MarkdownTextProps {
   content: string;
-  citations: Citation[];
-  onSelectCitation?: (citation: Citation) => void;
   showCaret?: boolean;
 }
 
@@ -118,41 +112,12 @@ interface MarkdownTextProps {
   Renders one text segment of an answer as markdown. Memoized so
   finished messages do not parse again while a new one streams.
 */
-const MarkdownTextBase = ({
-  content,
-  citations,
-  onSelectCitation,
-  showCaret = false,
-}: MarkdownTextProps) => {
-  const components = useMemo<Components>(
-    () => ({
-      ...BASE_COMPONENTS,
-      cite: ({ node, children }) => {
-        const docNumber = Number(node?.properties.dataDoc);
-        // Match by number, the list only holds sources the answer cited
-        const citation = citations.find((c) => c.index === docNumber);
-
-        if (citation && onSelectCitation) {
-          return <CitationBadge citation={citation} onClick={onSelectCitation} />;
-        }
-
-        // Sources arrive when the stream ends, hold their place until then
-        return (
-          <span className="inline-flex mx-0.5 px-1.5 py-0.5 rounded font-mono text-xs text-text-disabled bg-surface-raised border border-border">
-            {children}
-          </span>
-        );
-      },
-    }),
-    [citations, onSelectCitation]
-  );
-
+const MarkdownTextBase = ({ content, showCaret = false }: MarkdownTextProps) => {
   return (
     <div className={cn("space-y-3 wrap-break-word", showCaret && "stream-caret")}>
       <ReactMarkdown
         remarkPlugins={REMARK_PLUGINS}
-        rehypePlugins={REHYPE_PLUGINS}
-        components={components}
+        components={BASE_COMPONENTS}
       >
         {content}
       </ReactMarkdown>

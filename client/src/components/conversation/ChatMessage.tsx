@@ -80,11 +80,7 @@ export const ChatMessage = ({
           createdAt={message.created_at}
           wide={containsDiagram(message.content)}
         >
-          <MessageContent
-            content={message.content}
-            citations={citations}
-            onSelectCitation={onSelectCitation}
-          />
+          <MessageContent content={message.content} />
           {citations.length > 0 && (
             <SourceChips citations={citations} onSelectCitation={onSelectCitation} />
           )}
