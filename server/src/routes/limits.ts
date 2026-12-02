@@ -28,6 +28,7 @@ router.get("/", async (req: Request, res: Response, next: NextFunction) => {
         uploadsPerHour: LIMITS.UPLOAD_RATE_LIMIT_PER_HOUR,
         allowedExtensions: LIMITS.ALLOWED_EXTENSIONS,
       },
+      workspaces: { maxPerUser: LIMITS.MAX_WORKSPACES_PER_USER },
       allowances: { embedding, chat },
     });
   } catch (err) {

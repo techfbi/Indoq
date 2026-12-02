@@ -52,6 +52,7 @@ const envSchema = z.object({
   MAX_FILE_SIZE_MB: requiredLimit,
   MAX_FILES_PER_WORKSPACE: requiredLimit,
   MAX_WORKSPACE_STORAGE_MB: requiredLimit,
+  MAX_WORKSPACES_PER_USER: requiredLimit,
 
   UPLOAD_RATE_LIMIT_PER_HOUR: requiredLimit,
   RETRY_RATE_LIMIT_PER_HOUR: requiredLimit,
