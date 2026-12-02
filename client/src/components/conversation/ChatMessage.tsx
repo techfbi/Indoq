@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useRef } from "react";
 import { motion } from "framer-motion";
 import type { Message, Citation } from "@/types/conversation";
 import { containsDiagram } from "@/lib/diagram";
@@ -8,6 +8,7 @@ import { EASE_OUT } from "@/lib/motion";
 import { MessageContent } from "./MessageContent";
 import { AssistantBubble, UserBubble } from "./MessageBubble";
 import { SourceList } from "./SourceList";
+import { CopyAnswerButton } from "./CopyAnswerButton";
 
 interface ChatMessageProps {
   message: Message;
@@ -22,6 +23,8 @@ export const ChatMessage = ({
 }: ChatMessageProps) => {
   const isUser = message.role === "user";
   const citations = message.citations ?? [];
+  // The answer text only, so copying leaves out the sources list
+  const answerRef = useRef<HTMLDivElement>(null);
 
   return (
     <motion.div
@@ -49,8 +52,11 @@ export const ChatMessage = ({
         <AssistantBubble
           createdAt={message.created_at}
           wide={containsDiagram(message.content)}
+          actions={<CopyAnswerButton targetRef={answerRef} />}
         >
-          <MessageContent content={message.content} />
+          <div ref={answerRef}>
+            <MessageContent content={message.content} />
+          </div>
           {citations.length > 0 && (
             <SourceList citations={citations} onSelectCitation={onSelectCitation} />
           )}
