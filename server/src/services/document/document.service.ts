@@ -13,6 +13,7 @@ import {
   enqueueIngestion,
   hasLiveJob,
 } from "../ingestion/ingestionJobs.js";
+import { processQueuedIngestion } from "../ingestion/ingestionRunner.js";
 import { logger } from "../../utils/logger.js";
 import type { Database } from "../../types/database.js";
 import { v4 as uuidv4 } from "uuid";
@@ -46,6 +47,7 @@ const startIngestion = async (
       },
       { replaceWaiting }
     );
+    processQueuedIngestion();
     return document;
   } catch (err) {
     logger.error("Could not queue document", {

@@ -11,11 +11,6 @@ import { formatWait } from "../services/usage/usageAllowance.js";
 // but they prevent the API from being completely unprotected
 // during a Redis outage.
 const memoryFallbacks = {
-  login: new RateLimiterMemory({
-    keyPrefix: "mem:login",
-    points: LIMITS.LOGIN_RATE_LIMIT_PER_15MIN,
-    duration: 15 * 60,
-  }),
   upload: new RateLimiterMemory({
     keyPrefix: "mem:upload",
     points: LIMITS.UPLOAD_RATE_LIMIT_PER_HOUR,
@@ -43,7 +38,6 @@ const makeLimiter = (keyPrefix: string, points: number, durationSecs: number) =>
   });
 
 const limiters = {
-  login: makeLimiter("rl:login", LIMITS.LOGIN_RATE_LIMIT_PER_15MIN, 15 * 60),
   upload: makeLimiter("rl:upload", LIMITS.UPLOAD_RATE_LIMIT_PER_HOUR, 60 * 60),
   retry: makeLimiter("rl:retry", LIMITS.RETRY_RATE_LIMIT_PER_HOUR, 60 * 60),
   query: makeLimiter("rl:query", LIMITS.QUERY_RATE_LIMIT_PER_HOUR, 60 * 60),
@@ -60,8 +54,6 @@ const limitMessage = (operation: LimiterKey, wait: string): string => {
       return `You can retry ${LIMITS.RETRY_RATE_LIMIT_PER_HOUR} times per hour. Try again ${wait}.`;
     case "query":
       return `You can ask ${LIMITS.QUERY_RATE_LIMIT_PER_HOUR} questions per hour. Try again ${wait}.`;
-    case "login":
-      return `Too many sign in attempts. Try again ${wait}.`;
   }
 };
 

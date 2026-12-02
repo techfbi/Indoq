@@ -388,3 +388,84 @@ export const startIngestionWorker = () => {
 
   return worker;
 };
+
+/*
+  Per-request mode, for serverless hosts. The host keeps the function
+  alive only while a request or its waitUntil work is running, so an
+  always-on worker would be frozen with jobs half done. Instead the
+  upload or retry request runs a worker until nothing is left to do.
+
+  Retries that are waiting out their backoff count as work, so a failed
+  attempt is retried in the same run. The run stops before the host's
+  time limit (300 seconds by default on Vercel). A job cut off there
+  is picked up by the next upload or retry, and the client offers retry
+  for a document that has not moved for five minutes.
+*/
+const DRAIN_LIMIT_MS = 240_000;
+const DRAIN_CHECK_MS = 2_000;
+
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+let drainRun: Promise<void> | null = null;
+let drainClosing = false;
+
+const runUntilIdle = async (): Promise<void> => {
+  let running = 0;
+  const worker = createWorker(
+    () => running++,
+    () => running--
+  );
+  const deadline = Date.now() + DRAIN_LIMIT_MS;
+  let timedOut = false;
+
+  try {
+    for (;;) {
+      await sleep(DRAIN_CHECK_MS);
+
+      if (Date.now() > deadline) {
+        timedOut = true;
+        logger.warn("Ingestion run reached its time limit", { running });
+        break;
+      }
+      if (running > 0) continue;
+
+      const counts = await getIngestionQueue().getJobCounts(
+        "waiting",
+        "delayed",
+        "prioritized"
+      );
+      const left = (counts.waiting ?? 0) + (counts.delayed ?? 0) + (counts.prioritized ?? 0);
+      if (left === 0) break;
+    }
+  } finally {
+    drainClosing = true;
+    // At the time limit, let go of the job so another run can take it
+    await worker.close(timedOut).catch(() => undefined);
+  }
+};
+
+/*
+  One run per server instance. A request arriving while a run is still
+  working joins it. One arriving while the run is closing waits for it,
+  then starts a new run, so its job is never missed.
+*/
+export const drainIngestionQueue = (): Promise<void> => {
+  if (drainRun && !drainClosing) return drainRun;
+
+  const previous = drainRun ?? Promise.resolve();
+  const run: Promise<void> = previous
+    .catch(() => undefined)
+    .then(() => {
+      drainClosing = false;
+      return runUntilIdle();
+    })
+    .finally(() => {
+      if (drainRun === run) {
+        drainRun = null;
+        drainClosing = false;
+      }
+    });
+
+  drainRun = run;
+  return run;
+};

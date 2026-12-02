@@ -33,6 +33,17 @@ export const workspaceRepo = {
     return data;
   },
 
+  // How many workspaces the user owns, counted without loading them
+  countByUser: async (userId: string): Promise<number> => {
+    const { count, error } = await supabaseAdmin
+      .from("workspaces")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", userId);
+
+    if (error) throw error;
+    return count ?? 0;
+  },
+
   create: async (userId: string, input: CreateWorkspaceInput): Promise<WorkspaceRow> => {
     const payload: WorkspaceInsert = {
       user_id: userId,

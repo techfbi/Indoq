@@ -2,7 +2,8 @@
 
 import { useState, useEffect, useRef, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { useCreateWorkspace } from "@/hooks/useWorkspaces";
+import { useCreateWorkspace, useWorkspaces } from "@/hooks/useWorkspaces";
+import { useLimits } from "@/hooks/useLimits";
 import { useUIStore } from "@/store/ui.store";
 import { useWorkspaceStore } from "@/store/workspace.store";
 import { useRouter } from "next/navigation";
@@ -37,6 +38,13 @@ const CreateWorkspaceModal = () => {
   const nameRef = useRef<HTMLInputElement>(null);
 
   const { mutate: createWorkspace, isPending } = useCreateWorkspace();
+
+  // The server enforces the cap too, this only says so before typing
+  const { data: workspaces } = useWorkspaces();
+  const { data: limits } = useLimits(open);
+  const maxWorkspaces = limits?.workspaces?.maxPerUser;
+  const ownedCount = workspaces?.length ?? 0;
+  const atCap = maxWorkspaces !== undefined && ownedCount >= maxWorkspaces;
 
   const handleClose = useCallback(() => {
     setName("");
@@ -151,6 +159,13 @@ const CreateWorkspaceModal = () => {
                 </button>
               </div>
 
+              {atCap && (
+                <p role="alert" className="mb-4 rounded-md border border-border bg-surface-raised px-3 py-2.5 text-xs leading-relaxed text-text-secondary">
+                  You already have {ownedCount} of {maxWorkspaces} workspaces.
+                  Delete one you no longer need, then create a new one.
+                </p>
+              )}
+
               <form onSubmit={handleSubmit} className="flex flex-col gap-4">
                 <Input
                   ref={nameRef}
@@ -194,7 +209,7 @@ const CreateWorkspaceModal = () => {
                   >
                     Cancel
                   </Button>
-                  <Button type="submit" loading={isPending}>
+                  <Button type="submit" loading={isPending} disabled={atCap}>
                     Create workspace
                   </Button>
                 </div>

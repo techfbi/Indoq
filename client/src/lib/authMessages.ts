@@ -2,47 +2,23 @@
   The messages the sign in and sign up pages show. Kept apart from the
   pages so the wording is in one place and easy to test.
 */
-export type SignInMethod = "password" | "google";
+/*
+  Neither message says whether an email has an account. Asking the
+  server let anyone check any address, so both cover every case and
+  point to the right next step instead.
+*/
 
-// Mirrors POST /api/auth/email-status on the server
-export interface EmailStatus {
-  registered: boolean;
-  methods: SignInMethod[];
-  confirmed: boolean;
-}
-
-const usesGoogleOnly = (status: EmailStatus) =>
-  status.methods.includes("google") && !status.methods.includes("password");
+// A password sign in Supabase rejected as "Invalid login credentials"
+export const WRONG_CREDENTIALS_MESSAGE =
+  "Incorrect email or password. If you signed up with Google, use Continue with Google above.";
 
 /*
-  For a password sign in that Supabase rejected as "Invalid login
-  credentials". null status means the lookup was unavailable.
+  Sign up with an address that already has a confirmed account. Supabase
+  answers with a user that has no identities and sends no email, so
+  without this the page claimed a link was on its way.
 */
-export const passwordSignInMessage = (status: EmailStatus | null): string => {
-  if (!status) return "Incorrect email or password.";
-  if (!status.registered) {
-    return "No account uses this email. Check the spelling, or create an account.";
-  }
-  if (usesGoogleOnly(status)) {
-    return "This email signs in with Google. Use Continue with Google above.";
-  }
-  return "Incorrect password. Try again, or use Forgot password to reset it.";
-};
-
-/*
-  For sign up. Returns the message to show when the email already has
-  an account, or null when sign up should go ahead. An unconfirmed
-  password account goes ahead, because Supabase then sends a fresh
-  confirmation link.
-*/
-export const existingAccountMessage = (status: EmailStatus): string | null => {
-  if (!status.registered) return null;
-  if (usesGoogleOnly(status)) {
-    return "This email is already registered with Google. Use Continue with Google to sign in.";
-  }
-  if (status.methods.includes("password") && !status.confirmed) return null;
-  return "An account with this email already exists. Sign in instead.";
-};
+export const ACCOUNT_EXISTS_MESSAGE =
+  "An account with this email already exists. Sign in instead, or use Continue with Google if that is how you signed up.";
 
 /*
   Supabase sends sign in failures back as URL parameters (error,

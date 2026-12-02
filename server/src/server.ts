@@ -15,7 +15,6 @@ import { startIngestionWorker } from "./jobs/ingestion.worker.js";
 import queryRoutes from "./routes/query.js";
 import limitsRoutes from "./routes/limits.js";
 import statusRoutes from "./routes/status.js";
-import authRoutes from "./routes/auth.js";
 import { workspaceConversationRouter, conversationRouter } from "./routes/conversations.js";
 
 const app = express();
@@ -26,8 +25,8 @@ const clientOrigins = parseClientOrigins(env.CLIENT_URL);
 /*
   In production the API sits behind Vercel's proxy, so the socket address
   is the proxy, not the visitor. Trusting one hop makes req.ip the real
-  visitor IP from X-Forwarded-For, which the signed out rate limits key
-  by. Without it every visitor would share a single limit.
+  visitor IP from X-Forwarded-For, for the request logs and for any
+  rate limit that has no signed in user to key by.
 */
 if (env.NODE_ENV === "production") {
   app.set("trust proxy", 1);
@@ -101,7 +100,6 @@ app.use("/api/workspaces/:workspaceId/query", queryRoutes);
 app.use("/api/workspaces/:workspaceId/conversations", workspaceConversationRouter);
 app.use("/api/conversations", conversationRouter);
 app.use("/api/limits", limitsRoutes);
-app.use("/api/auth", authRoutes);
 
 // 404 handler, must come after all routes
 app.use((_req, res) => {
@@ -114,7 +112,16 @@ app.use(errorHandler);
 // Connect Redis on startup then start listening
 const start = async () => {
   getRedis(); // establish connection early so first request isn't slow
-  startIngestionWorker(); // start the ingestion worker to process document ingestion jobs
+  /*
+    An always running worker, unless uploads are processed per request
+    (serverless hosts, see INGESTION_MODE). There a frozen worker would
+    only hold Redis connections and leave jobs half done.
+  */
+  if (env.INGESTION_MODE === "worker") {
+    startIngestionWorker();
+  } else {
+    logger.info("Uploads are processed per request", { mode: env.INGESTION_MODE });
+  }
 
   app.listen(env.PORT, () => {
     console.log(`Indoq API running on port ${env.PORT} [${env.NODE_ENV}]`);

@@ -33,6 +33,17 @@ const envSchema = z.object({
   CLIENT_URL: z.string().min(1).default("http://localhost:3000"),
 
   /*
+    How uploads get processed.
+    worker: an always running worker takes jobs from the queue. Needs a
+      server that stays up (local dev, Render, Railway, Fly.io).
+    per-request: the upload or retry request processes the queue until
+      it is empty, then stops. For serverless hosts such as Vercel,
+      which freeze the server once a response is sent.
+    Left unset, Vercel gets per-request and everything else worker.
+  */
+  INGESTION_MODE: z.enum(["worker", "per-request"]).optional(),
+
+  /*
     Usage limits. All required, with no fallback in code, so the values
     live in one place (.env) and a missing one stops the server at
     startup instead of silently using a number nobody chose.
@@ -41,11 +52,11 @@ const envSchema = z.object({
   MAX_FILE_SIZE_MB: requiredLimit,
   MAX_FILES_PER_WORKSPACE: requiredLimit,
   MAX_WORKSPACE_STORAGE_MB: requiredLimit,
+  MAX_WORKSPACES_PER_USER: requiredLimit,
 
   UPLOAD_RATE_LIMIT_PER_HOUR: requiredLimit,
   RETRY_RATE_LIMIT_PER_HOUR: requiredLimit,
   QUERY_RATE_LIMIT_PER_HOUR: requiredLimit,
-  LOGIN_RATE_LIMIT_PER_15MIN: requiredLimit,
 
   // Daily token allowances per user. Embedding tokens are paid (OpenAI),
   // chat tokens count against the Groq free quota.
@@ -63,5 +74,9 @@ if (!parsed.success) {
   process.exit(1);
 }
 
-export const env = parsed.data;
+export const env = {
+  ...parsed.data,
+  INGESTION_MODE:
+    parsed.data.INGESTION_MODE ?? (process.env.VERCEL ? "per-request" : "worker"),
+} as const;
 export type Env = typeof env;
