@@ -3,6 +3,7 @@
 import React, { useDeferredValue, useMemo } from "react";
 import { stripCitationMarkers } from "@/lib/citationText";
 import { parseContentSegments } from "@/lib/diagram";
+import { visibleStreamingText } from "@/lib/streamingMarkdown";
 import {
   DiagramPlaceholder,
   MermaidDiagram,
@@ -21,7 +22,8 @@ interface MessageContentProps {
   off by the token limit) is still attempted, and falls back to
   showing its source if mermaid cannot parse it.
   [Doc N] markers are removed here; the sources are listed under the
-  answer instead, so the text reads and copies cleanly.
+  answer instead, so the text reads and copies cleanly. While streaming,
+  half typed markdown at the end is held back so no raw symbols show.
 */
 export const MessageContent = ({
   content,
@@ -30,7 +32,12 @@ export const MessageContent = ({
   // Lets typing and scrolling stay smooth while tokens pour in
   const deferredContent = useDeferredValue(content);
   const segments = useMemo(
-    () => parseContentSegments(stripCitationMarkers(deferredContent, isStreaming)),
+    () =>
+      parseContentSegments(
+        isStreaming
+          ? visibleStreamingText(deferredContent)
+          : stripCitationMarkers(deferredContent)
+      ),
     [deferredContent, isStreaming]
   );
 
