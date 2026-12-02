@@ -4,7 +4,7 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import { brand } from "@/config/brand";
 import { EASE_OUT } from "@/lib/motion";
-import LogoMark from "./LogoMark";
+import LogoMark from "@/components/brand/LogoMark";
 import ThemeToggle from "./ThemeToggle";
 
 const SECTIONS = [

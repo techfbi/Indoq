@@ -8,6 +8,14 @@ import { EASE_OUT, SPRING, riseItem, staggerParent } from "@/lib/motion";
 import { ChatMessage } from "./ChatMessage";
 import { MessageContent } from "./MessageContent";
 import { ThinkingIndicator } from "./ThinkingIndicator";
+import { AssistantBubble, UserBubble } from "./MessageBubble";
+
+/*
+  How long the answer bubble waits after a question is sent. A short
+  pause reads as the assistant taking the question in, instead of a
+  bubble snapping in at the same instant as the question.
+*/
+const ANSWER_HOLD_SECONDS = 0.4;
 
 interface ConversationFeedProps {
   messages: Message[];
@@ -149,18 +157,10 @@ export const ConversationFeed = ({
               initial={{ opacity: 0, y: 16, scale: 0.98 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               transition={SPRING}
-              className="flex flex-col items-end py-3"
             >
-              <div className="flex items-center gap-2 mb-1 px-1">
-                <span className="text-xs font-medium text-text-secondary">
-                  You
-                </span>
-              </div>
-              <div className="max-w-2xl rounded-lg p-4 text-sm text-text-primary border border-border bg-surface-raised">
-                <p className="whitespace-pre-wrap leading-relaxed">
-                  {pendingUserQuestion}
-                </p>
-              </div>
+              <UserBubble>
+                <p className="whitespace-pre-wrap">{pendingUserQuestion}</p>
+              </UserBubble>
             </motion.div>
           )}
 
@@ -169,26 +169,15 @@ export const ConversationFeed = ({
             <motion.div
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.3, ease: EASE_OUT, delay: 0.1 }}
-              className="flex flex-col items-start py-3"
+              transition={{ duration: 0.3, ease: EASE_OUT, delay: ANSWER_HOLD_SECONDS }}
             >
-              <div className="flex items-center gap-2 mb-1 px-1">
-                <span className="text-xs font-medium text-text-secondary">
-                  Indoq
-                </span>
-              </div>
-
-              <div
-                className={`max-w-2xl rounded-lg p-4 text-sm text-text-primary border bg-surface border-border ${
-                  containsDiagram(streamingMessage) ? "w-full" : ""
-                }`}
-              >
+              <AssistantBubble wide={containsDiagram(streamingMessage)}>
                 {streamingMessage ? (
                   <MessageContent content={streamingMessage} isStreaming />
                 ) : (
                   <ThinkingIndicator />
                 )}
-              </div>
+              </AssistantBubble>
             </motion.div>
           )}
 
