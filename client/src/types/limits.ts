@@ -14,6 +14,9 @@ export interface UsageLimits {
     uploadsPerHour: number;
     allowedExtensions: string[];
   };
+  workspaces: {
+    maxPerUser: number;
+  };
   allowances: {
     embedding: Allowance;
     chat: Allowance;
