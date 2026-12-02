@@ -1,45 +1,21 @@
 import { describe, expect, it } from "vitest";
 import {
+  ACCOUNT_EXISTS_MESSAGE,
+  WRONG_CREDENTIALS_MESSAGE,
   authLinkErrorMessage,
-  existingAccountMessage,
-  passwordSignInMessage,
-  type EmailStatus,
 } from "../src/lib/authMessages";
 
-const status = (methods: EmailStatus["methods"], confirmed = true): EmailStatus => ({
-  registered: methods.length > 0,
-  methods,
-  confirmed,
-});
+// These must never say whether an address has an account
+describe("sign in and sign up messages", () => {
+  it("cover both password and Google accounts", () => {
+    expect(WRONG_CREDENTIALS_MESSAGE).toMatch(/Incorrect email or password/);
+    expect(WRONG_CREDENTIALS_MESSAGE).toMatch(/Continue with Google/);
+    expect(ACCOUNT_EXISTS_MESSAGE).toMatch(/Sign in instead/);
+    expect(ACCOUNT_EXISTS_MESSAGE).toMatch(/Continue with Google/);
+  });
 
-describe("passwordSignInMessage", () => {
-  it("falls back to the generic message when the lookup failed", () => {
-    expect(passwordSignInMessage(null)).toBe("Incorrect email or password.");
-  });
-  it("says when no account uses the email", () => {
-    expect(passwordSignInMessage(status([]))).toMatch(/No account uses this email/);
-  });
-  it("points a Google only account to Google", () => {
-    expect(passwordSignInMessage(status(["google"]))).toMatch(/signs in with Google/);
-  });
-  it("calls it a wrong password for a password account", () => {
-    expect(passwordSignInMessage(status(["password"]))).toMatch(/Incorrect password/);
-    expect(passwordSignInMessage(status(["google", "password"]))).toMatch(/Incorrect password/);
-  });
-});
-
-describe("existingAccountMessage", () => {
-  it("lets a new email sign up", () => {
-    expect(existingAccountMessage(status([]))).toBeNull();
-  });
-  it("points a Google account to Google instead of a silent fake email", () => {
-    expect(existingAccountMessage(status(["google"]))).toMatch(/registered with Google/);
-  });
-  it("sends a confirmed password account to sign in", () => {
-    expect(existingAccountMessage(status(["password"]))).toMatch(/Sign in instead/);
-  });
-  it("lets an unconfirmed password account continue so a new link is sent", () => {
-    expect(existingAccountMessage(status(["password"], false))).toBeNull();
+  it("do not single out an unknown email", () => {
+    expect(WRONG_CREDENTIALS_MESSAGE).not.toMatch(/No account/i);
   });
 });
 

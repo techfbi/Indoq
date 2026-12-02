@@ -3,12 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabaseClient";
-import { api } from "@/lib/api";
-import { existingAccountMessage } from "@/lib/authMessages";
-
-// Shown when Supabase hides an existing account and the lookup could not say more
-const ACCOUNT_EXISTS_FALLBACK =
-  "An account with this email already exists. Sign in, or use Continue with Google if you registered with Google.";
+import { ACCOUNT_EXISTS_MESSAGE } from "@/lib/authMessages";
 import { signupSchema } from "@/lib/validations/auth";
 import Input from "@/components/ui/Input";
 import PasswordInput from "@/components/ui/PasswordInput";
@@ -63,23 +58,6 @@ const SignupPage = () => {
 
     setLoading(true);
 
-    /*
-      Check first. For an address that already has an account Supabase
-      reports success but sends no email, which looked like a lost link.
-    */
-    const lookup = await api.auth.emailStatus(result.data.email);
-    if (lookup.kind === "limited") {
-      setErrors({ form: lookup.message });
-      setLoading(false);
-      return;
-    }
-    const existing = lookup.kind === "ok" ? existingAccountMessage(lookup.status) : null;
-    if (existing) {
-      setErrors({ form: existing });
-      setLoading(false);
-      return;
-    }
-
     const { data, error: signUpError } = await supabase.auth.signUp({
       email: result.data.email,
       password: result.data.password,
@@ -99,7 +77,7 @@ const SignupPage = () => {
 
     // An existing account comes back with no identities and no email sent
     if (data.user && data.user.identities?.length === 0) {
-      setErrors({ form: ACCOUNT_EXISTS_FALLBACK });
+      setErrors({ form: ACCOUNT_EXISTS_MESSAGE });
       setLoading(false);
       return;
     }

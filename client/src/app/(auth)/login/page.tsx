@@ -3,8 +3,7 @@
 import { Suspense, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { api } from "@/lib/api";
-import { authLinkErrorMessage, passwordSignInMessage } from "@/lib/authMessages";
+import { WRONG_CREDENTIALS_MESSAGE, authLinkErrorMessage } from "@/lib/authMessages";
 import { supabase } from "@/lib/supabaseClient";
 import { loginSchema } from "@/lib/validations/auth";
 import Input from "@/components/ui/Input";
@@ -65,18 +64,9 @@ const LoginForm = () => {
     });
 
     if (signInError) {
-      /*
-        Supabase gives the same answer for an unknown email, a wrong
-        password and a Google only account. Ask the server which it is.
-      */
+      // Same answer for an unknown email, a wrong password and a Google only account
       if (signInError.message === "Invalid login credentials") {
-        const lookup = await api.auth.emailStatus(result.data.email);
-        setErrors({
-          form:
-            lookup.kind === "limited"
-              ? lookup.message
-              : passwordSignInMessage(lookup.kind === "ok" ? lookup.status : null),
-        });
+        setErrors({ form: WRONG_CREDENTIALS_MESSAGE });
       } else {
         setErrors({ form: getFriendlyError(signInError.message) });
       }

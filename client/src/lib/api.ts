@@ -6,40 +6,6 @@
 import type { Document } from "@/types/document";
 import type { Citation, Conversation, Message } from "@/types/conversation";
 import type { UsageLimits } from "@/types/limits";
-import type { EmailStatus } from "@/lib/authMessages";
-
-/*
-  Result of the email sign in method lookup. "limited" carries the rate
-  limit message to show. "unavailable" means fall back to the generic
-  wording, a failed lookup must never block signing in.
-*/
-export type EmailStatusResult =
-  | { kind: "ok"; status: EmailStatus }
-  | { kind: "limited"; message: string }
-  | { kind: "unavailable" };
-
-const lookupEmailStatus = async (email: string): Promise<EmailStatusResult> => {
-  try {
-    const res = await fetch(`${getBaseUrl()}/api/auth/email-status`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email }),
-    });
-    if (res.status === 429) {
-      const body = await res.json().catch(() => ({}));
-      return {
-        kind: "limited",
-        message:
-          (body as { error?: { message?: string } }).error?.message ??
-          "Too many attempts. Please wait a few minutes and try again.",
-      };
-    }
-    if (!res.ok) return { kind: "unavailable" };
-    return { kind: "ok", status: (await res.json()) as EmailStatus };
-  } catch {
-    return { kind: "unavailable" };
-  }
-};
 
 const getBaseUrl = () =>
   process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
@@ -301,10 +267,6 @@ export const api = {
         `/api/workspaces/${workspaceId}/documents/${documentId}`,
         { method: "DELETE" }
       ),
-  },
-
-  auth: {
-    emailStatus: lookupEmailStatus,
   },
 
   limits: {
